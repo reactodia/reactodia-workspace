@@ -40,7 +40,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Display a query error details (message) when possible below error status bar in the `InstancesSearch`.
 
 #### 🔧 Maintenance
-- Update dependencies: `n3` to `2.13.10`.
+- Update runtime dependencies: `n3` to `^2.13.12`, `d3-color` to `^3.1.1`.
+- Update dev-dependencies: `@comunica/query-sparql-rdfjs-lite`, `vite`, `vitest` and related packages, `playwright`, `rimraf`, `sass`, `tslib`, `use-sync-external-store`.
 
 ## [0.35.2] - 2026-08-08
 #### 🐛 Fixed
