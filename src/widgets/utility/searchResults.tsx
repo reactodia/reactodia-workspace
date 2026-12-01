@@ -124,22 +124,30 @@ export function SearchResults(props: SearchResultsProps) {
             selection,
             onSelectionChanged,
             multiSelection,
+            latestItems,
         ]
     );
 
+    const latestSelection = useLatest(selection);
+    const latestOnSelectionChanged = useLatest(onSelectionChanged);
     React.useEffect(() => {
-        const leftovers = new Set(selection);
+        const leftovers = new Set(latestSelection.current);
         for (const item of extendedItems) {
             if (item.active) {
                 leftovers.delete(item.data.id);
             }
         }
         if (leftovers.size > 0) {
-            onSelectionChanged(new Set(
-                Array.from(selection).filter(iri => !leftovers.has(iri))
+            latestOnSelectionChanged.current(new Set(
+                Array.from(latestSelection.current).filter(iri => !leftovers.has(iri))
             ));
         }
-    }, [computeIsItemDisabled]);
+    }, [
+        extendedItems,
+        computeIsItemDisabled,
+        latestSelection,
+        latestOnSelectionChanged,
+    ]);
 
     return (
         <SearchResultsContext.Provider value={searchResultsContext}>
@@ -182,9 +190,9 @@ function useIsItemDisabledWithDefault(
         if (isItemDisabled) {
             return isItemDisabled;
         }
-        const presentEntities = getAllPresentEntities(model);
+        const presentEntities = getAllPresentEntities(model, cellsVersion);
         return (item: ElementModel) => presentEntities.has(item.id);
-    }, [isItemDisabled, cellsVersion]);
+    }, [isItemDisabled, cellsVersion, model]);
 }
 
 interface ElementItem {
@@ -194,10 +202,6 @@ interface ElementItem {
 
 function getElementItemKey(item: ElementItem): string {
     return item.data.id;
-}
-
-function isElementItemActive(item: ElementItem): boolean {
-    return item.active;
 }
 
 interface SearchResultsContext {

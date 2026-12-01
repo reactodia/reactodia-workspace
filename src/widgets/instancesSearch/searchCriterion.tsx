@@ -264,7 +264,7 @@ export function SearchCriterionBlock(props: {
         if (errorList) {
             tryScrollToError(errorList);
         }
-    }, [targetErrors]);
+    }, [tryScrollToError, targetErrors]);
 
     return (
         <div className={`${CLASS_NAME}__block`}>

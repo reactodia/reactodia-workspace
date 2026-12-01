@@ -1,8 +1,9 @@
 import * as React from 'react';
 
+import { shallowArrayEqual } from '../../coreUtils/collections';
 import { EventObserver } from '../../coreUtils/events';
 import {
-    useEventStore, useObservedProperty, useSyncStore,
+    useEventStore, useLatest, useObservedProperty, useSyncStore,
 } from '../../coreUtils/hooks';
 import { useTranslation } from '../../coreUtils/i18n';
 
@@ -167,9 +168,11 @@ export interface VisualAuthoringCommands {
  * @category Components
  */
 export function VisualAuthoring(props: VisualAuthoringProps) {
-    const {propertyEditor, inlineEntityActions = true} = props;
+    const {inlineEntityActions = true} = props;
     const {model, editor, overlay, getCommandBus} = useWorkspace();
     const t = useTranslation();
+
+    const latestProps = useLatest(props);
 
     React.useLayoutEffect(() => {
         const listener = new EventObserver();
@@ -183,7 +186,7 @@ export function VisualAuthoring(props: VisualAuthoringProps) {
         return () => {
             listener.stopListening();
         };
-    }, []);
+    }, [editor, overlay]);
 
     React.useLayoutEffect(() => {
         const commands = getCommandBus(VisualAuthoringTopic);
@@ -198,7 +201,7 @@ export function VisualAuthoring(props: VisualAuthoringProps) {
                 editorTarget = new EntityElement({data: target});
             }
 
-            const content = propertyEditor({
+            const content = latestProps.current.propertyEditor({
                 type: 'entity',
                 target: editorTarget,
                 onClose: () => overlay.hideDialog(),
@@ -252,7 +255,7 @@ export function VisualAuthoring(props: VisualAuthoringProps) {
                 ? t.text('visual_authoring.edit_relation.dialog.caption_new')
                 : t.text('visual_authoring.edit_relation.dialog.caption');
 
-            const content = propertyEditor({
+            const content = latestProps.current.propertyEditor({
                 type: 'relation',
                 target: link,
                 onChangeTarget: newTarget => {
@@ -277,7 +280,7 @@ export function VisualAuthoring(props: VisualAuthoringProps) {
         });
 
         return () => listener.stopListening();
-    }, []);
+    }, [t, model, editor, overlay, getCommandBus, latestProps]);
 
     return (
         <>
@@ -308,16 +311,13 @@ function EntityDecoratorsInner(props: {
         () => model.cellsVersion
     );
 
-    const cachedDecorators = React.useMemo(
-        () => new WeakMap<EntityElement, React.ReactNode>(),
-        [inlineActions, cellsVersion]
-    );
+    const decoratorCache = useDecorationCache([cellsVersion, inlineActions]);
 
     const decorators: React.ReactNode[] = [];
     if (inAuthoringMode) {
         for (const element of model.elements) {
             if (element instanceof EntityElement) {
-                let decorator = cachedDecorators.get(element);
+                let decorator = decoratorCache.get(element);
                 if (!decorator) {
                     decorator = (
                         <AuthoredEntityDecorator key={element.id}
@@ -325,7 +325,7 @@ function EntityDecoratorsInner(props: {
                             inlineActions={inlineActions}
                         />
                     );
-                    cachedDecorators.set(element, decorator);
+                    decoratorCache.set(element, decorator);
                 }
                 decorators.push(decorator);
             }
@@ -336,6 +336,25 @@ function EntityDecoratorsInner(props: {
 }
 
 const EntityDecorators = React.memo(EntityDecoratorsInner);
+
+interface DecorationCache {
+    readonly byElement: WeakMap<EntityElement, React.ReactNode>;
+    readonly deps: React.DependencyList;
+}
+
+function useDecorationCache(
+    deps: React.DependencyList
+): DecorationCache['byElement'] {
+    const decoratorCacheRef = React.useRef<DecorationCache>();
+    let decoratorCache = decoratorCacheRef.current;
+    if (!(decoratorCache && shallowArrayEqual(decoratorCache.deps, deps))) {
+        decoratorCache = {
+            byElement: new WeakMap<EntityElement, React.ReactNode>(),
+            deps,
+        };
+    }
+    return decoratorCache.byElement;
+}
 
 function DragEditState() {
     const [layer, setLayer] = React.useState<React.ReactElement | null>(null);
@@ -355,7 +374,7 @@ function DragEditState() {
         });
     
         return () => listener.stopListening();
-    }, []);
+    }, [getCommandBus]);
 
     return layer;
 }

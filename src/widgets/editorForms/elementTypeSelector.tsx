@@ -351,9 +351,9 @@ function ExistingElementList(props: {
         () => model.cellsVersion
     );
     const isEntityOnDiagram = React.useMemo(() => {
-        const presentEntities = getAllPresentEntities(model);
+        const presentEntities = getAllPresentEntities(model, cellsVersion);
         return (item: ElementModel) => presentEntities.has(item.id);
-    }, [cellsVersion]);
+    }, [cellsVersion, model]);
 
     const temporaryState = useObservedProperty(
         editor.events,

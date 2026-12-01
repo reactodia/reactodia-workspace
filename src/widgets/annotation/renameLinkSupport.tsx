@@ -46,7 +46,7 @@ export function RenameLinkSupport() {
         listener.listen(authoringCommands, 'renameLink', onRenameLink);
 
         return () => listener.stopListening();
-    }, []);
+    }, [t, overlay, getCommandBus]);
 
     return null;
 }

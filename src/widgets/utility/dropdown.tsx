@@ -103,7 +103,7 @@ export function Dropdown(props: DropdownProps) {
             document.body.addEventListener('pointerdown', closeMenu);
             return () => document.body.removeEventListener('pointerdown', closeMenu);
         }
-    }, [onClickOutside, expanded]);
+    }, [refs.reference, onClickOutside, expanded]);
 
     return (
         <div {...otherProps}
@@ -231,7 +231,7 @@ function DropdownMenuToggleButton(props: {
         if (!expanded) {
             controller.ensureFocusable({reset: true});
         }
-    }, [expanded]);
+    }, [controller, expanded]);
     return component ?? (
         <button type='button'
             className={cx(

@@ -17,19 +17,20 @@ export function ResizableBox(props: {
     const {
         className, mapCoordsFromPage, startResize, minWidth = 0, minHeight = 0,
     } = props;
-    const [operation, setOperation] = React.useState<ResizableBoxOperation>();
+    const operationRef = React.useRef<ResizableBoxOperation>(undefined);
     
     const onBeginDragHandle = (e: React.MouseEvent) => {
         e.stopPropagation();
-        setOperation(startResize());
+        operationRef.current = startResize();
     };
 
     const onEndDragHandle = () => {
-        operation?.end();
-        setOperation(undefined);
+        operationRef.current?.end();
+        operationRef.current = undefined;
     };
 
     const resize = (dx: number, dy: number, dw: number, dh: number) => {
+        const operation = operationRef.current;
         if (!operation) {
             return;
         }
@@ -47,7 +48,7 @@ export function ResizableBox(props: {
     };
 
     React.useEffect(() => {
-        return () => operation?.end();
+        return () => operationRef.current?.end();
     }, []);
 
     const handleCorner = (

@@ -40,7 +40,7 @@ export class DefaultTranslation<K extends string = TranslationKey> implements Tr
         selectLabel?: LabelLanguageSelector;
     }) {
         const {
-            bundles = [],
+            bundles,
             selectLabel = defaultSelectLabel,
         } = options ?? {};
         this.bundles = bundles;

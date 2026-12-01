@@ -508,7 +508,7 @@ export class DataDiagramModel extends DiagramModel implements DataGraphStructure
 
     private setLinkSettings(settings: ReadonlyArray<SerializedLinkOptions>) {
         for (const setting of settings) {
-            const {visible = true, showLabel = true} = setting;
+            const {visible, showLabel = true} = setting;
             const linkTypeId: LinkTypeIri = setting.property;
             const visibility: LinkTypeVisibility = (
                 visible && showLabel ? 'visible' :
@@ -1118,7 +1118,10 @@ export function restoreLinksBetweenElements(
     );
 }
 
-export function getAllPresentEntities(graph: DataGraphStructure): Set<ElementIri> {
+export function getAllPresentEntities(
+    graph: DataGraphStructure,
+    cellsVersion?: number
+): Set<ElementIri> {
     const presentOnDiagram = new Set<ElementIri>();
     for (const element of graph.elements) {
         for (const entity of iterateEntitiesOf(element)) {

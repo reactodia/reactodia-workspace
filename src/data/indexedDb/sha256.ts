@@ -58,7 +58,7 @@ export class Sha256 {
     /**
      * Creates a SHA-256 message digest object.
      *
-     * @return a message digest object.
+     * @returns a message digest object.
      */
     create(): Sha256Digest {
         // do initialization as necessary
@@ -139,7 +139,7 @@ class Sha256Digest implements HashDigest {
     /**
      * Produces the digest.
      *
-     * @return a byte buffer containing the digest value.
+     * @returns a byte buffer containing the digest value.
      */
     digest(): Uint8Array {
         // Note: Here we copy the remaining bytes in the input buffer and

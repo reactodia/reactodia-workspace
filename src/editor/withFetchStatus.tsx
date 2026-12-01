@@ -110,7 +110,7 @@ export function useFetchStatus<T extends FetchOperationTargetType>(params: {
         model.events.on('changeOperations', listener);
 
         return () => model.events.off('changeOperations', listener);
-    }, [type, target]);
+    }, [type, target, model]);
 
     return status;
 }

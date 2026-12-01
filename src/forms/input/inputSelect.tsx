@@ -1,5 +1,6 @@
 import * as React from 'react';
 
+import { useLatest } from '../../coreUtils/hooks';
 import * as Rdf from '../../data/rdf/rdfModel';
 import { getLocalName } from '../../data/rdf/rdfModel';
 
@@ -41,14 +42,15 @@ export interface InputSelectVariant {
 export function InputSelect(props: InputSelectProps) {
     const {variants, value, setValue} = props;
     
+    const latestSetValue = useLatest(setValue);
     React.useEffect(() => {
         if (value.value === '' && variants.length > 0) {
             const variant = variants.find(v => value.equals(v.value));
             if (!variant) {
-                setValue(variants[0].value);
+                latestSetValue.current(variants[0].value);
             }
         }
-    }, [value, variants]);
+    }, [value, variants, latestSetValue]);
 
     return (
         <select className='reactodia-form-control'

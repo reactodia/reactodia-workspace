@@ -11,7 +11,9 @@ import { ElementTemplate, TemplateProps } from './customization';
 import { Element, VoidElement } from './elements';
 import type { Size } from './geometry';
 import { DiagramModel } from './model';
-import { MutableRenderingState, RenderingLayer } from './renderingState';
+import {
+    MutableRenderingState, RenderingLayer, toMutableRenderingState,
+} from './renderingState';
 import { SharedCanvasState } from './sharedCanvasState';
 
 export interface ElementLayerProps {
@@ -277,12 +279,10 @@ function applyRedrawRequests(
                 state = {
                     element,
                     templateProps:
-                        // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison
                         (request & RedrawFlags.RecomputeTemplate) === RedrawFlags.RecomputeTemplate
                             ? computeTemplateProps(state.element, selectedElement)
                             : state.templateProps,
                     blurred:
-                        // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison
                         (request & RedrawFlags.RecomputeBlurred) === RedrawFlags.RecomputeBlurred
                             ? computeIsBlurred(state.element, view) : state.blurred,
                 };
@@ -357,9 +357,7 @@ class OverlaidElement extends React.Component<OverlaidElementProps> {
                     }
                     // Resize element when child image loaded,
                     // works through automatic bubbling for these events in React.
-                    // eslint-disable-next-line react/no-unknown-property
                     onLoad={this.onLoadOrErrorEvent}
-                    // eslint-disable-next-line react/no-unknown-property
                     onError={this.onLoadOrErrorEvent}>
                     <TemplatedElement {...this.props} />
                 </div>
@@ -471,7 +469,7 @@ export function ElementDecoration(props: {
 }) {
     const {target, children} = props;
     const {canvas} = useCanvas();
-    const renderingState = canvas.renderingState as MutableRenderingState;
+    const renderingState = toMutableRenderingState(canvas.renderingState);
 
     return createPortal(
         children,

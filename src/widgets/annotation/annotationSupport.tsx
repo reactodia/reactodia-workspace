@@ -142,7 +142,7 @@ export function AnnotationSupport(props: AnnotationSupportProps) {
             canvas.renderingState.syncUpdate();
         });
         return () => listener.stopListening();
-    }, []);
+    }, [canvas.renderingState, getCommandBus, model]);
 
     return (
         <>

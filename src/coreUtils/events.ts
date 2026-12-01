@@ -166,7 +166,7 @@ export class EventObserver {
     listenOnce<Data, Key extends keyof Data>(
         events: Events<Data>, eventKey: Key, listener: Listener<Data, Key>
     ) {
-        // eslint-disable-next-line prefer-const
+        // oxlint-disable-next-line prefer-const
         let unsubscribe: Unsubscribe;
         const onceListener: Listener<Data, Key> = (data) => {
             events.off(eventKey, onceListener);

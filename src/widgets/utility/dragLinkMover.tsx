@@ -9,7 +9,7 @@ import { Vector, boundsOf, findElementAtPoint } from '../../diagram/geometry';
 import { LinkLayer, LinkMarkers } from '../../diagram/linkLayer';
 import { DiagramModel } from '../../diagram/model';
 import { CanvasPlaceAt } from '../../diagram/placeLayer';
-import type { MutableRenderingState } from '../../diagram/renderingState';
+import { toMutableRenderingState } from '../../diagram/renderingState';
 import { Spinner } from '../../diagram/spinner';
 
 import { SvgPaperLayer } from '../../paper/paperLayers';
@@ -425,7 +425,7 @@ class DragLinkMoverInner extends React.Component<DragLinkMoverInnerProps, State>
         }
 
         const transform = canvas.metrics.transform;
-        const renderingState = canvas.renderingState as MutableRenderingState;
+        const renderingState = toMutableRenderingState(canvas.renderingState);
         return (
             <SvgPaperLayer paperTransform={transform}
                 className={CLASS_NAME}>

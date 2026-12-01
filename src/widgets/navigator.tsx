@@ -499,7 +499,7 @@ class NavigatorInner extends React.Component<NavigatorInnerProps, State> {
 
     render() {
         const {
-            dock = 'se', dockOffsetX, dockOffsetY,
+            dock, dockOffsetX, dockOffsetY,
             width = DEFAULT_WIDTH,
             height = DEFAULT_HEIGHT,
             translation: t,

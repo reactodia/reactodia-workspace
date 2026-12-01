@@ -98,11 +98,13 @@ export function DragEditLayer(props: DragEditLayerProps) {
             }
             return link;
         },
-        [operation]
+        [model, editor]
     );
     
     const canConnect = React.useCallback<DragLinkMoverProps['canConnect']>(
         async (source, link, target, signal) => {
+            const {model, editor} = workspace;
+
             const targetEvent =  target instanceof EntityElement
                 ? editor.authoringState.elements.get(target.iri) : undefined;
 
@@ -131,7 +133,7 @@ export function DragEditLayer(props: DragEditLayerProps) {
             );
             return new EntityDragConnection(canConnect, workspace, t);
         },
-        [metadataProvider]
+        [t, workspace, metadataProvider]
     );
 
     const cleanupLink = React.useCallback<Exclude<DragLinkMoverProps['cleanupLink'], undefined>>(
@@ -142,7 +144,7 @@ export function DragEditLayer(props: DragEditLayerProps) {
                 );
             }
         },
-        []
+        [editor]
     );
 
     return (

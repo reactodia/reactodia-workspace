@@ -139,7 +139,7 @@ export function Selection(props: SelectionProps) {
             listener.stopListening();
             moveListener?.stopListening();
         };
-    }, []);
+    }, [model, canvas]);
 
     useCanvasHotkey(hotkeySelectAll === undefined ? 'Mod+A' : hotkeySelectAll, () => {
         model.setSelection(model.elements);

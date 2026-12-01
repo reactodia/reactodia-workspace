@@ -534,6 +534,13 @@ export class MutableRenderingState implements RenderingState {
     }
 }
 
+export function toMutableRenderingState(state: RenderingState): MutableRenderingState {
+    if (!(state instanceof MutableRenderingState)) {
+        throw new Error('Reactodia: expected to have a mutable RenderingState');
+    }
+    return state;
+}
+
 function sameRoutedLink(a: RoutedLink, b: RoutedLink): boolean {
     return (
         a.linkId === b.linkId &&

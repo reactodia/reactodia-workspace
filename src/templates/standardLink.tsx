@@ -161,7 +161,7 @@ export function StandardRelation(props: StandardRelationProps) {
                 )}
             </LinkLabel>
             {prependLabels}
-            {link instanceof RelationLink ? <LinkProperties {...props} /> : null}
+            {link instanceof RelationLink ? <LinkProperties {...props} link={link} /> : null}
             {link instanceof RelationGroup ? (
                 <>
                     <LinkLabel className={`${CLASS_NAME}__source-count`}
@@ -236,14 +236,14 @@ export function DefaultLink(props: StandardRelationProps) {
     return <StandardRelation {...props} />;
 }
 
-function LinkProperties(props: StandardRelationProps) {
+function LinkProperties(props: StandardRelationProps & { readonly link: RelationLink }) {
     const {
         link, getPathPosition, route, propertyLabelProps,
         propertyLabelStartLine = 1,
     } = props;
     const {model} = useWorkspace();
     const t = useTranslation();
-    const {data} = link as RelationLink;
+    const {data} = link;
 
     const propertyIris: PropertyTypeIri[] = [];
     for (const iri in data.properties) {
@@ -283,7 +283,6 @@ function LinkProperties(props: StandardRelationProps) {
     return <>
         {properties.map((property, index) => (
             <LinkLabel key={property.iri}
-                {...propertyLabelProps}
                 link={link}
                 position={getPathPosition(0.5)}
                 line={propertyLabelStartLine + index}

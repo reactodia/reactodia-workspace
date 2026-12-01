@@ -92,24 +92,25 @@ export function useUnifiedSearchSection(
         allowSubmit,
     });
 
+    const activeStore = isSectionActive ? searchStore : undefined;
     React.useLayoutEffect(() => {        
-        if (isSectionActive) {
+        if (activeStore) {
             setShouldRender(true);
 
             const listener = new EventObserver();
-            listener.listen(searchStore.events, 'changeValue', ({source, action}) => {
+            listener.listen(activeStore.events, 'changeValue', ({source, action}) => {
                 derivedSearchState.change({value: source.value, action});
             });
-            derivedSearchState.change({value: searchStore.value, action: 'submit'});
+            derivedSearchState.change({value: activeStore.value, action: 'submit'});
             return () => listener.stopListening();
         }
-    }, [isSectionActive]);
+    }, [activeStore, derivedSearchState]);
 
     React.useEffect(() => {
         if (shouldRender) {
             derivedSearchState.change({value: searchStore.value, action: 'submit'});
         }
-    }, [shouldRender]);
+    }, [shouldRender, searchStore, derivedSearchState]);
 
     return {
         shouldRender,

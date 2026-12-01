@@ -147,8 +147,8 @@ describe('chunkUndirectedCrossProduct()', () => {
             }
 
             const result = Array.from(chunkUndirectedCrossProduct(main, paired, measureSingle, chunkSize));
-            expect(Array.from(computeNonCoveredLinks(main, paired, result))).to.have.members([]);
-            expect(result).to.have.length(expectedChunkCount);
+            expect(Array.from(computeNonCoveredLinks(main, paired, result))).toEqual([]);
+            expect(result).toHaveLength(expectedChunkCount);
         }
     );
 });

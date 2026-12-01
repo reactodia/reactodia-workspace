@@ -70,7 +70,7 @@ export function EntityEditor(props: {
     React.useEffect(() => {
         const latestEvent = editor.authoringState.elements.get(target.data.id);
         setData(computeChangedEntityData(target.data, latestEvent));
-    }, [target]);
+    }, [target, editor]);
     return children({
         data,
         updateData: setData,
@@ -130,10 +130,14 @@ function EditEntityProperties(props: EditEntityPropertiesProps) {
 
     const [metadata, metadataError] = useEntityMetadata(editor.metadataProvider, entity);
     const languages = React.useMemo(
-        () => editor.metadataProvider?.getLiteralLanguages() ?? [], []
+        () => editor.metadataProvider?.getLiteralLanguages() ?? [],
+        [editor.metadataProvider]
     );
 
-    const iriValues = React.useMemo(() => [model.factory.namedNode(data.id)], [data.id]);
+    const iriValues = React.useMemo(
+        () => [model.factory.namedNode(data.id)],
+        [model.factory, data.id]
+    );
     const onChangeIri = React.useCallback((updater: InputMultiUpdater) => {
         updateData(previous => {
             const nextIriValues = updater([model.factory.namedNode(previous.id)]);
@@ -143,7 +147,7 @@ function EditEntityProperties(props: EditEntityPropertiesProps) {
             const iri: ElementIri = nextIriValues[0].value;
             return {...previous, id: iri};
         });
-    }, []);
+    }, [updateData, model.factory]);
 
     const onChangeProperty = React.useCallback((
         property: PropertyTypeIri,
@@ -163,7 +167,7 @@ function EditEntityProperties(props: EditEntityPropertiesProps) {
                 properties: nextProperties,
             };
         });
-    }, []);
+    }, [updateData]);
 
     if (!metadata) {
         return (

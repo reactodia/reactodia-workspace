@@ -82,6 +82,6 @@ function useDefaultLinkLabel(link: Link): string {
                 return '';
             }
         },
-        [link, linkTypeLabel, model.language]
+        [t, link, linkTypeLabel, model.language]
     );
 }

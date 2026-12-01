@@ -256,7 +256,7 @@ export function DefaultWorkspace(props: DefaultWorkspaceProps) {
             title: t.text('default_workspace.search_section_link_types.title'),
             component: <SearchSectionLinkTypes />,
         }
-    ], []);
+    ], [t]);
 
     const menuDock = mainToolbar?.dock ?? 'nw';
     const menuDropUp = menuDock === 's' || menuDock === 'sw' || menuDock === 'se';

@@ -138,7 +138,7 @@ export function SearchSectionEntities(props: {
             setSectionActive(true, criteriaAsSearchExtra(criteria));
         });
         return () => listener.stopListening();
-    }, [shouldRender, commands]);
+    }, [shouldRender, commands, setSectionActive]);
 
     return (
         <InstancesSearch className={SECTION_ENTITIES_CLASS}

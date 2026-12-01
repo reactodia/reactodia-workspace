@@ -13,7 +13,7 @@ import { Element, Link, LinkVertex } from '../diagram/elements';
 import { Size, Vector } from '../diagram/geometry';
 import { DiagramModel } from '../diagram/model';
 import { CanvasPlaceAt } from '../diagram/placeLayer';
-import { type MutableRenderingState, useLayerDebouncedStore } from '../diagram/renderingState';
+import { toMutableRenderingState, useLayerDebouncedStore } from '../diagram/renderingState';
 import { SharedCanvasState } from '../diagram/sharedCanvasState';
 import { Spinner, SpinnerProps } from '../diagram/spinner';
 
@@ -182,7 +182,7 @@ export class OverlayController {
 
     private onAnyCanvasKeydown = (event: CanvasKeyboardEvent): void => {
         const {source, sourceEvent} = event;
-        const renderingState = source.renderingState as MutableRenderingState;
+        const renderingState = toMutableRenderingState(source.renderingState);
         renderingState.triggerHotkey(sourceEvent);
     };
 
@@ -543,7 +543,7 @@ export function OverlaySupport(props: {
         listener.listen(canvas.events, 'pointerUp', onCanvasPointerUp);
         listener.listen(canvas.events, 'keydown', onCanvasKeydown);
         return () => listener.stopListening();
-    }, [onCanvasPointerUp, onCanvasKeydown]);
+    }, [canvas.events, onCanvasPointerUp, onCanvasKeydown]);
 
     const dialog = useObservedProperty(internalApi.events, 'changeDialog', () => internalApi.dialog);
     const spinner = useObservedProperty(internalApi.events, 'changeSpinner', () => internalApi.spinner);
@@ -615,7 +615,7 @@ function ViewportOverlay(props: {
 }) {
     const {innerRef, className, children} = props;
     const {canvas} = useCanvas();
-    const renderingState = canvas.renderingState as MutableRenderingState;
+    const renderingState = toMutableRenderingState(canvas.renderingState);
     React.useLayoutEffect(() => {
         renderingState.changeInteractionBlocks(1);
         return () => renderingState.changeInteractionBlocks(-1);

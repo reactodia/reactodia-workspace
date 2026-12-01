@@ -42,7 +42,7 @@ export function EntityList(props: {
             const text = model.locale.formatEntityLabel(element, language);
             return textFilter(text);
         });
-    }, [data.elements, filterKey, language]);
+    }, [data.elements, filterKey, model, language]);
 
     const presentEntities = getAllPresentEntities(model);
     const isAllSelected = objects.every(item =>

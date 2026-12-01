@@ -653,5 +653,5 @@ function useViewportResizeHandler(handler: () => void) {
             debouncer.dispose();
             canvas.events.off('resize', onViewportResize);
         };
-    }, []);
+    }, [canvas]);
 }
