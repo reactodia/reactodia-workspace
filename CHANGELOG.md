@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   * Change link type statistics query for `OwlRdfsSettings`/`OwlStatsSettings` to count incoming and outgoing links via `UNION` with an outer `sum()` instead of joining two aggregate sub-queries to avoid being rejected by the Virtuoso cost estimator ("The estimated execution time ... exceeds the limit").
 
 #### 💅 Polish
+- Update `@vscode/codicons` to v0.45 with a slighly changed visual style, e.g. icons for a default element type, open navigation menu, create new annotation.
 - Depend on `@floating-ui/react-dom` for better placed dropdown floating panels.
 - Improve element/link/property types processing in data providers:
   * Add `lookupElementTypes()`, `lookupPropertyTypes()` and `lookupLinkTypes()` methods to `DataProvider` to allow to search for the corresponding types;
