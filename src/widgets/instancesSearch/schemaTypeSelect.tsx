@@ -25,6 +25,7 @@ const CLASS_NAME = 'reactodia-schema-type-select';
 
 interface SchemaTypeSelectProps<Kind extends keyof SchemaType> {
     typeKind: Kind;
+    selectSingle?: boolean;
     selected: readonly SchemaType[Kind][];
     setSelected: (item: readonly SchemaType[Kind][]) => void;
     placeholder?: string;
@@ -37,7 +38,7 @@ interface SchemaTypeSelectProps<Kind extends keyof SchemaType> {
 export function SchemaTypeSelect<Kind extends keyof SchemaType>(
     props: SchemaTypeSelectProps<Kind>
 ) {
-    const {typeKind, selected, setSelected, placeholder, sizeVariant} = props;
+    const {typeKind, selectSingle, selected, setSelected, placeholder, sizeVariant} = props;
     const t = useTranslation();
     const {model} = useWorkspace();
     const {dataProvider} = model;
@@ -138,7 +139,9 @@ export function SchemaTypeSelect<Kind extends keyof SchemaType>(
                             selected={selectedTypeIds.has(item.id)}
                             onSelect={() => {
                                 if (!selectedTypeIds.has(item.id)) {
-                                    setSelected([...selected, item]);
+                                    setSelected(
+                                        selectSingle ? [item] : [...selected, item]
+                                    );
                                 }
                             }}
                         />
