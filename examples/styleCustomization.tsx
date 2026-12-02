@@ -5,7 +5,7 @@ import * as Reactodia from '../src/workspace';
 
 import { ExampleToolbarMenu, mountOnLoad, tryLoadLayoutFromLocalStorage } from './resources/common';
 
-import BOOK_ICON from '@vscode/codicons/src/icons/book.svg';
+import SPARKLE_ICON from '@vscode/codicons/src/icons/sparkle.svg';
 import CERTIFICATE_ICON from '@vscode/codicons/src/icons/symbol-class.svg';
 import COG_ICON from '@vscode/codicons/src/icons/gear.svg';
 
@@ -108,7 +108,7 @@ function BookDecoration(props: { target: Reactodia.EntityElement }) {
         <Reactodia.ElementDecoration target={target}>
             <div
                 style={{
-                    mask: `url("${BOOK_ICON}") 0px 0px / contain no-repeat`,
+                    mask: `url("${SPARKLE_ICON}") 0px 0px / contain no-repeat`,
                     backgroundColor: 'orange',
                     height: '36px',
                     width: '36px',

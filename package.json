@@ -63,7 +63,7 @@
     "@types/use-sync-external-store": "^1.7.0",
     "@vitest/browser": "^5.1.2",
     "@vitest/browser-playwright": "^5.1.2",
-    "@vscode/codicons": "^0.0.36",
+    "@vscode/codicons": "^0.0.45",
     "ajv-cli": "^5.0.0",
     "oxlint": "^1.96.0",
     "playwright": "^1.65.1",
