@@ -146,7 +146,7 @@ export function NoteEntity(props: NoteEntityProps) {
         } else {
             return undefined;
         }
-    }, [data]);
+    }, [t, data, textProperty, model.language]);
 
     return (
         <NoteAnnotationView {...props}

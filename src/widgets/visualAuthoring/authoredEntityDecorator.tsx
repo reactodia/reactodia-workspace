@@ -61,7 +61,7 @@ export function AuthoredEntityDecorator(props: {
             }
         });
         return () => listener.stopListening();
-    }, [target]);
+    }, [canvas, target]);
 
     let elementOutlines: React.ReactElement | null = null;
     if (isTemporary) {

@@ -1,5 +1,5 @@
 // Disable statically-typed translation keys when used externally:
-// eslint-disable-next-line @typescript-eslint/triple-slash-reference
+// oxlint-disable-next-line @typescript-eslint/triple-slash-reference
 /// <reference path='../../i18n/i18n.reactodia-translation.d.ts' preserve="true" />
 
 import * as React from 'react';

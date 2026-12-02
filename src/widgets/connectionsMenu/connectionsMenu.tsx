@@ -2,6 +2,7 @@ import * as React from 'react';
 import cx from 'clsx';
 
 import { EventObserver } from '../../coreUtils/events';
+import { useLatest } from '../../coreUtils/hooks';
 import { useTranslation, type Translation, TranslatedText } from '../../coreUtils/i18n';
 
 import type { ElementModel, ElementIri, LinkTypeIri, LinkTypeModel } from '../../data/model';
@@ -92,13 +93,14 @@ export interface ConnectionsMenuCommands {
  * @category Components
  */
 export function ConnectionsMenu(props: ConnectionsMenuProps) {
-    const workspace = useWorkspace();
+    const {model, overlay, getCommandBus} = useWorkspace();
     const {canvas} = useCanvas();
     const t = useTranslation();
 
     const lastSortMode = React.useRef<SortMode>('alphabet');
+    const latestProps = useLatest(props);
 
-    const commands = workspace.getCommandBus(ConnectionsMenuTopic);
+    const commands = getCommandBus(ConnectionsMenuTopic);
     React.useEffect(() => {
         const listener = new EventObserver();
         listener.listen(commands, 'findCapabilities', e => {
@@ -108,7 +110,6 @@ export function ConnectionsMenu(props: ConnectionsMenuProps) {
             if (targets.length === 0) {
                 return;
             }
-            const {model, overlay} = workspace;
 
             const virtualTarget = targets.length > 1
                 ? new VirtualTarget(targets, model, canvas)
@@ -132,7 +133,7 @@ export function ConnectionsMenu(props: ConnectionsMenuProps) {
                     minSize: {width: 300, height: 250},
                 },
                 content: (
-                    <ConnectionsMenuContent {...props}
+                    <ConnectionsMenuContent {...latestProps.current}
                         placeTarget={placeTarget}
                         targetIris={Array.from(targetIris)}
                         initialMode={lastSortMode.current}
@@ -146,7 +147,7 @@ export function ConnectionsMenu(props: ConnectionsMenuProps) {
             });
         });
         return () => listener.stopListening();
-    }, [commands]);
+    }, [t, commands, model, overlay, canvas, latestProps]);
 
     return null;
 }

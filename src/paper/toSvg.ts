@@ -737,7 +737,7 @@ function fallbackContainerSize(itemSize: Bounds, maxCanvasSize: Size): Bounds {
  * Creates and returns a blob from a data URL (either base64 encoded or not).
  *
  * @param {string} dataURL The data URL to convert.
- * @return {Blob} A blob representing the array buffer data.
+ * @returns {Blob} A blob representing the array buffer data.
  */
 export function dataURLToBlob(dataURL: string): Blob {
     const BASE64_MARKER = ';base64,';

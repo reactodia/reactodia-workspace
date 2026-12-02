@@ -135,7 +135,7 @@ export function DropOnCanvas(props: DropOnCanvasProps) {
             }
         });
         return () => listener.stopListening();
-    }, [allowDrop, getDroppedItems]);
+    }, [model, canvas, triggerWorkspaceEvent, allowDrop, getDroppedItems]);
 
     return null;
 }

@@ -101,15 +101,18 @@ function FilterBySparqlQuery(
         });
     };
 
+    const onInitialState = useLatest(() => {
+        onEditQuery();
+        setPattern(new FilterBySparqlQueryPattern({
+            ...pattern.state,
+            initial: undefined,
+        }));
+    });
     React.useEffect(() => {
         if (pattern.state.initial) {
-            onEditQuery();
-            setPattern(new FilterBySparqlQueryPattern({
-                ...pattern.state,
-                initial: undefined,
-            }));
+            onInitialState.current();
         }
-    }, [pattern.state]);
+    }, [pattern.state, onInitialState]);
 
     if (!inEditMode) {
         return statusLine;
@@ -289,7 +292,7 @@ function useRefreshQueryResult(params: {
             }
             setStatus('error');
         }
-    }, [model, pattern]);
+    }, [model, pattern, setPattern]);
 
     return {onRefresh, status};
 }
@@ -341,4 +344,12 @@ function storeLastQuery(query: string): void {
     } catch (e) {
         /* ignore */
     }
+}
+
+function useLatest<T>(value: T): { readonly current: T } {
+    const ref = React.useRef<T>(value);
+    React.useEffect(() => {
+        ref.current = value;
+    });
+    return ref;
 }

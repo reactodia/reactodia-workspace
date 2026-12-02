@@ -42,6 +42,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 #### 🔧 Maintenance
 - Update runtime dependencies: `n3` to `^2.13.12`, `d3-color` to `^3.1.1`.
 - Update dev-dependencies: `@comunica/query-sparql-rdfjs-lite`, `vite`, `vitest` and related packages, `playwright`, `rimraf`, `sass`, `tslib`, `use-sync-external-store`.
+- Replace `eslint` by `oxlint`.
 
 ## [0.35.2] - 2026-08-08
 #### 🐛 Fixed

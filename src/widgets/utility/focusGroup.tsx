@@ -33,7 +33,7 @@ export function FocusGroup(props: {
     const [focusableVersion, setFocusableVersion] = React.useState(0);
     React.useLayoutEffect(
         () => controller.ensureFocusable(),
-        [focusableVersion, content]
+        [controller, focusableVersion, content]
     );
 
     React.useEffect(() => {
@@ -49,7 +49,7 @@ export function FocusGroup(props: {
         };
         controller.events.on('lostFocusable', listener);
         return () => controller.events.off('lostFocusable', listener);
-    }, []);
+    }, [controller]);
 
     return (
         <FocusGroupContext.Provider value={controller}>

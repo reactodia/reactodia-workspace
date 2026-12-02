@@ -97,7 +97,7 @@ export function ExampleToolbarMenu() {
                 <Reactodia.ToolbarActionSave mode='authoring'
                     onSelect={() => {
                         const state = editor.authoringState;
-                        // eslint-disable-next-line no-console
+                        // oxlint-disable-next-line no-console
                         console.log('Authoring state:', state);
                         alert('Please check browser console for result');
                     }}>

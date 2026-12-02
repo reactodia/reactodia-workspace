@@ -152,7 +152,7 @@ function WorkflowStatusInput(props: Forms.InputSingleProps) {
         {value: factory.literal('draft'), label: 'draft'},
         {value: factory.literal('reviewed'), label: 'reviewed'},
         {value: factory.literal('published'), label: 'published'},
-    ], []);
+    ], [factory]);
     return <Forms.InputSelect {...props} variants={variants} />;
 }
 

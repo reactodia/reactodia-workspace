@@ -576,7 +576,7 @@ export class SearchPatternHasProperty extends SearchPattern<{
         return new SearchPatternHasProperty({
             propertyType,
             values: values?.map(v => context.factory.fromTerm(
-                // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+                // oxlint-disable-next-line @typescript-eslint/no-unsafe-argument
                 v as any
             ) as Rdf.NamedNode | Rdf.Literal),
         });

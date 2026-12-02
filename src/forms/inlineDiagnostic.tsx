@@ -30,7 +30,7 @@ export function InlineDiagnostic(props: {
         if (error) {
             console.error(`Reactodia: ${message}`, error);
         }
-    }, [error]);
+    }, [message, error]);
     return (
         <div className={CLASS_NAME} data-reactodia-severity={severity}>
             <span className={`${CLASS_NAME}__icon`} />

@@ -3,7 +3,7 @@ import * as React from 'react';
 import { HotkeyAst, type HotkeyString, parseHotkey, formatHotkey } from '../coreUtils/hotkey';
 
 import { useCanvas } from './canvasApi';
-import { type MutableRenderingState } from './renderingState';
+import { toMutableRenderingState } from './renderingState';
 
 /**
  * Represents a registered canvas hotkey.
@@ -44,14 +44,14 @@ export function useCanvasHotkey(
     const lastAction = React.useRef<typeof action>();
     lastAction.current = action;
 
+    const renderingState = toMutableRenderingState(canvas.renderingState);
     React.useEffect(() => {
         if (actionKey) {
-            const renderingState = canvas.renderingState as MutableRenderingState;
             return renderingState.listenHotkey(actionKey._ast, () => {
                 lastAction.current?.();
             });
         }
-    }, [actionKey]);
+    }, [actionKey, renderingState]);
 
     return actionKey;
 }

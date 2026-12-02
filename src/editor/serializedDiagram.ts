@@ -256,7 +256,7 @@ export function deserializeDiagram(
     const linkTypeVisibility = new Map<LinkTypeIri, LinkTypeVisibility>();
     if (linkTypeOptions) {
         for (const setting of linkTypeOptions) {
-            const {visible = true, showLabel = true} = setting;
+            const {visible, showLabel = true} = setting;
             const linkTypeId: LinkTypeIri = setting.property;
             const visibility: LinkTypeVisibility = (
                 visible && showLabel ? 'visible' :

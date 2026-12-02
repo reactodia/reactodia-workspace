@@ -18,7 +18,8 @@ import {
 } from './geometry';
 import { DiagramModel } from './model';
 import {
-    type MutableRenderingState, RenderingLayer, useLayerDebouncedStore,
+    type MutableRenderingState, RenderingLayer, toMutableRenderingState,
+    useLayerDebouncedStore,
 } from './renderingState';
 
 export interface LinkLayerProps {
@@ -430,7 +431,7 @@ export function LinkLabelLayer(props: {
             renderingState.attachLinkLabelContainer(parent);
             return () => renderingState.attachLinkLabelContainer(null);
         }
-    }, []);
+    }, [renderingState]);
 
     return (
         <HtmlPaperLayer paperTransform={paperTransform}
@@ -537,7 +538,7 @@ export function LinkLabel(props: LinkLabelProps) {
                 layerContext.clearLabelMeasure(measurable);
             }
         };
-    }, []);
+    }, [layerContext]);
 
     const anchorTransform = (
         textAnchor === 'start' ? 'translate(0,-50%)' :
@@ -551,7 +552,7 @@ export function LinkLabel(props: LinkLabelProps) {
         '--reactodia-link-label-line': line,
     } as React.CSSProperties;
 
-    const renderingState = canvas.renderingState as MutableRenderingState;
+    const renderingState = toMutableRenderingState(canvas.renderingState);
 
     return createPortal(
         <div ref={elementRef}

@@ -64,6 +64,7 @@ export function useEventStore<E, K extends keyof E>(
         } else {
             return NEVER_SYNC_STORE_DISPOSE;
         }
+    // oxlint-disable-next-line react/use-memo react-hooks/exhaustive-deps
     }, deps ? [events, key, ...deps] : [events, key]);
 }
 
@@ -213,7 +214,8 @@ export function useAsync<const I extends React.DependencyList, T>(params: {
             }));
         }
         return () => controller.abort();
-    }, input);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    }, [...input, latestLoad]);
     return result;
 }
 
@@ -234,6 +236,7 @@ export function useCombinedRef<T>(
             if (typeof refA === 'function') {
                 refA(value);
             } else {
+                // oxlint-disable-next-line react/immutability
                 (refA as React.MutableRefObject<T>).current = value;
             }
         }
@@ -242,6 +245,7 @@ export function useCombinedRef<T>(
             if (typeof refB === 'function') {
                 refB(value);
             } else {
+                // oxlint-disable-next-line react/immutability
                 (refB as React.MutableRefObject<T>).current = value;
             }
         }

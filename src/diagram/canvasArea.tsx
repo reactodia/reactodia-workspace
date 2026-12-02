@@ -93,12 +93,12 @@ export function CanvasArea(props: {
         max: zoomOptions.max,
         maxFit: zoomOptions.maxFit,
         wheelToScaleDelta: controller.getWheelToScaleDelta,
-    }), [zoomOptions]);
+    }), [zoomOptions, controller.getWheelToScaleDelta]);
 
     React.useLayoutEffect(() => {
         void controller.centerTo();
         return () => controller.stopListening();
-    }, []);
+    }, [controller]);
 
     const interactionBlocked = useObservedProperty(
         renderingState.events,

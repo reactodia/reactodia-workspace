@@ -184,7 +184,7 @@ export function WorkspaceProvider(props: {
             onMount(instance);
             return () => onMount(null);
         }
-    }, [onMount]);
+    }, [workspace, onMount]);
 
     return (
         <TranslationProvider translation={workspace.translation}>
@@ -559,7 +559,7 @@ export interface LoadedWorkspace {
  */
 export function useLoadedWorkspace(
     onLoad: (params: LoadedWorkspaceParams) => Promise<void>,
-    deps: unknown[]
+    deps: React.DependencyList
 ): LoadedWorkspace {
     const [context, setContext] = React.useState<WorkspaceContext>();
 
@@ -625,6 +625,7 @@ export function useLoadedWorkspace(
                 context.model.discardLayout();
             };
         }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [context, ...deps]);
 
     return stateRef.current.loadedWorkspace;

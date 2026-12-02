@@ -56,8 +56,8 @@ describe('toSvg()', () => {
     });
 
     it('exports paper with images via <img>, stylesheets and inline styles', async () => {
-        expect(IconInline).to.match(/^data:/);
-        expect(IconResource).to.match(/^\//);
+        expect(IconInline).toMatch(/^data:/);
+        expect(IconResource).toMatch(/^\//);
 
         const svgLayerRef = React.createRef<SVGSVGElement>();
         const htmlLayerRef = React.createRef<HTMLDivElement>();

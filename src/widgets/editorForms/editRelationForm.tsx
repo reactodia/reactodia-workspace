@@ -3,7 +3,7 @@ import * as React from 'react';
 import { flushSync } from 'react-dom';
 
 import { useTranslation } from '../../coreUtils/i18n';
-import { useAsync } from '../../coreUtils/hooks';
+import { useAsync, useLatest } from '../../coreUtils/hooks';
 
 import { ElementModel, LinkModel, PropertyTypeIri, equalLinks, equalProperties } from '../../data/model';
 import type { MetadataProvider, MetadataRelationShape } from '../../data/metadataProvider';
@@ -22,6 +22,7 @@ import type { PropertyEditorOptionsRelation } from '../visualAuthoring/visualAut
 
 import { InputGroup } from './inputGroup';
 import {
+    ExtendedLink,
     LinkTypeSelector, type ValidatedLink,
     dataFromExtendedLink, relationFromExtendedLink, validateLinkType,
 } from './linkTypeSelector';
@@ -171,9 +172,9 @@ function RelationEditorInner(props: {
             });
             return () => cancellation.abort();
         }
-    }, [value.link]);
+    }, [t, workspace, value.link, original]);
 
-    React.useEffect(() => {
+    const tryChangeTarget = useLatest(() => {
         if (
             editor.temporaryState.links.has(original.data) &&
             value.validated &&
@@ -181,12 +182,19 @@ function RelationEditorInner(props: {
         ) {
             const toApply = dataFromExtendedLink(value.link);
             if (!equalLinks(original.data, toApply)) {
-                const linkBase = relationFromExtendedLink(value.link, originalSource, originalTarget);
+                const linkBase = relationFromExtendedLink(
+                    value.link,
+                    originalSource,
+                    originalTarget
+                );
                 const recreatedTarget = editor.createRelation(linkBase, {temporary: true});
                 onChangeTarget(recreatedTarget);
             }
         }
-    }, [value]);
+    });
+    React.useEffect(() => {
+        tryChangeTarget.current();
+    }, [value, tryChangeTarget]);
 
     const context = React.useMemo(
         (): RelationEditorContext => ({value, setValue, validating}),
@@ -287,7 +295,8 @@ function EditRelationProperties(props: EditRelationPropertiesProps) {
         editor.metadataProvider, linkData, linkSource, linkTarget
     );
     const languages = React.useMemo(
-        () => editor.metadataProvider?.getLiteralLanguages() ?? [], []
+        () => editor.metadataProvider?.getLiteralLanguages() ?? [],
+        [editor]
     );
 
     const onChangeProperty = (
