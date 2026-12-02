@@ -665,6 +665,7 @@ function HasTypeCriterion(
         header = <div>{t.text('search_criteria.has_type.header')}</div>;
         where = (
             <SchemaTypeSelect typeKind='elementType'
+                selectSingle
                 selected={elementType ? [elementType] : []}
                 setSelected={([type]) => setPattern(new SearchPatternHasType({
                     ...pattern.state,
@@ -1118,6 +1119,7 @@ function HasPropertyCriterion(
         header = <div>{t.text('search_criteria.has_property.header')}</div>;
         where = (
             <SchemaTypeSelect typeKind='propertyType'
+                selectSingle
                 selected={propertyType ? [propertyType] : []}
                 setSelected={([next]) => {
                     setPattern(new SearchPatternHasProperty({
