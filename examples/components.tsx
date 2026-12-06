@@ -1,3 +1,4 @@
+import cx from 'clsx';
 import * as React from 'react';
 import * as N3 from 'n3';
 
@@ -11,6 +12,10 @@ import {
 } from '../src/widgets/instancesSearch/schemaTypeSelect';
 
 import { mountOnLoad } from './resources/common';
+
+import SPARKLE_ICON from '@vscode/codicons/src/icons/sparkle.svg';
+
+import styles from './components.module.css';
 
 const GRAPH_DATA =
     'https://raw.githubusercontent.com/reactodia/reactodia-workspace/' +
@@ -42,13 +47,54 @@ function ComponentsExample() {
     return (
         <Reactodia.WorkspaceProvider workspace={workspace}
             onMount={onMount}>
-            <Reactodia.WorkspaceRoot style={{margin: 20}}>
+            <Reactodia.WorkspaceRoot className={styles.workspace}>
                 <h2>Storybook-like internal playground</h2>
+                <h3>Button sizing</h3>
+                <ButtonSizing />
                 <h3>Input sizing</h3>
                 <InputSizing />
+                <h3>Progress bars</h3>
+                <ProgressBars />
             </Reactodia.WorkspaceRoot>
         </Reactodia.WorkspaceProvider>
     );
+}
+
+function ButtonSizing() {
+    const iconStyle = { '--icon-url': `url("${SPARKLE_ICON}")` } as React.CSSProperties;
+    const buttons = (
+        <>
+            <button className={cx('reactodia-btn reactodia-btn-default', styles.button)}>
+                <div className={styles.icon} style={iconStyle} />
+            </button>
+            <button className={cx('reactodia-btn reactodia-btn-default', styles.button)}>
+                <div className={styles.icon} style={iconStyle} />
+                Icon + label
+            </button>
+            <button className={cx('reactodia-btn reactodia-btn-default', styles.button)}>
+                Only label
+            </button>
+        </>
+    );
+    return (
+        <div className={styles.list}>
+            <div className={styles.row}>
+                {buttons}
+            </div>
+            <div className='reactodia-btn-group'>
+                {buttons}
+            </div>
+            <div className='reactodia-btn-group reactodia-btn-group-sm'>
+                {buttons}
+            </div>
+            <div className='reactodia-btn-group reactodia-btn-group-s'>
+                {buttons}
+            </div>
+            <div className='reactodia-btn-group reactodia-btn-group-xs'>
+                {buttons}
+            </div>
+        </div>
+    )
 }
 
 function InputSizing() {
@@ -74,7 +120,7 @@ function InputSizing() {
     const elementTypes = useProvidedSchemaTypes('elementType', elementTypeIris);
 
     return (
-        <div style={{display: 'flex', flexDirection: 'column', gap: 5, margin: 10}}>
+        <div className={styles.list}>
             <SearchInput store={store} sizeVariant='m' />
             <SearchInput store={store} sizeVariant='s' />
             <EntitySelect dataProvider={dataProvider}
@@ -97,6 +143,32 @@ function InputSizing() {
                 setSelected={next => setElementTypeIris(next.map(item => item.id))}
                 sizeVariant='s'
             />
+        </div>
+    );
+}
+
+function ProgressBars() {
+    return (
+        <div className={styles.list}>
+            <div className={styles.rowEqual}>
+                <Reactodia.ProgressBar state='none' title='Hidden' />
+                <Reactodia.ProgressBar state='loading' title='Loading' />
+                <Reactodia.ProgressBar state='error' title='Error' />
+                <Reactodia.ProgressBar state='completed' title='Completed' />
+            </div>
+            <div className={styles.rowEqual}>
+                <Reactodia.ProgressBar state='none' title='Hidden' height={40} />
+                <Reactodia.ProgressBar state='loading' title='Loading' height={40} />
+                <Reactodia.ProgressBar state='error' title='Error' height={40} />
+                <Reactodia.ProgressBar state='completed' title='Completed' height={40} />
+            </div>
+            {Array.from({length: 6}, (_, i) => (
+                <Reactodia.ProgressBar key={i}
+                    state='loading'
+                    title={`Loading ${i * 20}%`}
+                    percent={i * 20}
+                />
+            ))}
         </div>
     );
 }

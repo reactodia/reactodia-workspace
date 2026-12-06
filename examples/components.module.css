@@ -1,0 +1,38 @@
+.workspace {
+  margin: 20px;
+  overflow: scroll;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 10px;
+}
+
+.row {
+  display: flex;
+  gap: 3px;
+}
+
+.rowEqual {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 3px;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.icon {
+  mask: var(--icon-url) 0px 0px / contain no-repeat;
+  background-color: currentColor;
+  content: '';
+  display: block;
+  height: 16px;
+  width: 16px;
+}

@@ -15,6 +15,13 @@
     margin-bottom: 5px;
   }
 
+  &__switch-all {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
   &__rest {
     border-top: 1px solid theme.$border-color-base;
     flex: auto;
@@ -45,39 +52,29 @@
     display: flex;
     flex-direction: column;
     list-style: none;
-    margin: 0;
+    margin: 5px 0;
     padding: 0;
+    gap: 3px;
   }
 
   &__link-item {
     padding: 0 0 0 5px;
     word-break: break-word;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
   
     & > div { display: inline; }
   }
 
-  &__link-title {
-    font-size: 16px;
-    display: inline;
-  }
-
   &__link-buttons {
-    float: left;
     margin-top: 2px;
     margin-right: 6px;
     margin-bottom: 2px;
   }
 
   &__filter-button {
-    display: none;
     float: right;
     width: 20px;
     height: 20px;
-    margin: 3px;
+    margin: 0 3px;
   
     -webkit-mask-image: url("@images/add-to-filter.svg");
     mask-image: url("@images/add-to-filter.svg");
