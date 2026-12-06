@@ -1,14 +1,7 @@
 @use "../theme/theme";
 
 .reactodia-btn-group {
-  position: relative;
-  display: inline-block;
-  vertical-align: middle;
-
-  > .reactodia-btn, > .reactodia-btn-group {
-    position: relative;
-    float: left;
-  }
+  display: flex;
 
   > .reactodia-btn:hover,
   > .reactodia-btn:focus,
@@ -38,7 +31,7 @@
 
   &-s > .reactodia-btn {
     padding: 2px 4px;
-    height: 25.6667px;
+    height: 26px;
   }
 
   &-sm > .reactodia-btn {

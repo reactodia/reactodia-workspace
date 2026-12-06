@@ -211,7 +211,6 @@ $no-results-color: theme.$color-emphasis-400;
 
   &__link-navigate-button {
     flex-shrink: 0;
-    float: right;
     -webkit-mask-image: url("@codicons/chevron-right.svg");
     mask-image: url("@codicons/chevron-right.svg");
     mask-size: cover;
