@@ -21,6 +21,9 @@ import { EntityElement, EntityGroup, iterateEntitiesOf } from '../../editor/data
 import { SearchInput, SearchInputStore, useSearchInputStore } from '../utility/searchInput';
 
 import type { InstancesSearchCommands } from '../instancesSearch';
+import {
+    SearchPatternConnectedTo, SearchPatternFromValues,
+} from '../instancesSearch/searchPattern';
 
 import { ConnectionsMenuTopic, InstancesSearchTopic } from '../../workspace/commandBusTopic';
 import {
@@ -428,19 +431,22 @@ class ConnectionsMenuInner extends React.Component<ConnectionsMenuInnerProps, Me
 
         const loadedElements = new Map<ElementIri, ElementModel>();
         try {
-            await Promise.all(targetIris.map(iri =>
-                model.dataProvider.lookup({
-                    refElementId: iri,
-                    refElementLinkId: linkType.id === this.ALL_RELATED_ELEMENTS_LINK.id
-                        ? undefined : linkType.id,
-                    linkDirection: direction,
-                    limit: pageCount * LINK_COUNT_PER_PAGE,
-                }).then(linkedElements => {
-                    for (const {element} of linkedElements) {
-                        loadedElements.set(element.id, element);
-                    }
-                })
-            ));
+            const linkedElements = await model.dataProvider.lookup({
+                pattern: {
+                    type: 'connectedTo',
+                    other: {
+                        type: 'fromValues',
+                        values: targetIris,
+                    },
+                    allowLinks: linkType.id === this.ALL_RELATED_ELEMENTS_LINK.id
+                        ? [] : [linkType.id],
+                    direction,
+                },
+                limit: pageCount * LINK_COUNT_PER_PAGE,
+            });
+            for (const {element} of linkedElements) {
+                loadedElements.set(element.id, element);
+            }
         } catch (err) {
             console.error(err);
             this.setState({loadingState: 'error'});
@@ -609,9 +615,7 @@ class ConnectionsMenuInner extends React.Component<ConnectionsMenuInnerProps, Me
                     allRelatedLink={this.ALL_RELATED_ELEMENTS_LINK}
                     onExpandLink={this.onExpandLink}
                     onMoveToFilter={
-                        event.capabilities.length > 0 && targetIris.length === 1
-                            ? this.onMoveToFilter
-                            : undefined
+                        event.capabilities.length > 0 ? this.onMoveToFilter : undefined
                     }
                     scrolledListRef={this.linksScrolledListRef}
                 />
@@ -687,26 +691,20 @@ class ConnectionsMenuInner extends React.Component<ConnectionsMenuInnerProps, Me
     private onMoveToFilter = (linkDataChunk: LinkDataChunk) => {
         const {targetIris, workspace: {getCommandBus}} = this.props;
         const {linkType, direction} = linkDataChunk;
-
-        const singleTargetIri = targetIris.length === 1 ? targetIris[0] : undefined;
-        if (!singleTargetIri) {
-            return;
-        }
+        const allLinks = linkType.id === this.ALL_RELATED_ELEMENTS_LINK.id;
         
         const commands = getCommandBus(InstancesSearchTopic);
-        if (linkType.id === this.ALL_RELATED_ELEMENTS_LINK.id) {
-            commands.trigger('setCriteria', {
-                criteria: {refElement: singleTargetIri},
-            });
-        } else {
-            commands.trigger('setCriteria', {
-                criteria: {
-                    refElement: singleTargetIri,
-                    refElementLink: linkType.id,
-                    linkDirection: direction,
-                },
-            });
-        }
+        commands.trigger('setCriteria', {
+            criteria: {
+                pattern: new SearchPatternConnectedTo({
+                    linkTypes: allLinks ? [] : [linkType.id],
+                    direction: allLinks ? undefined : direction,
+                    other: new SearchPatternFromValues({
+                        values: targetIris,
+                    }),
+                }),
+            },
+        });
     };
 
     private renderSortSwitches() {

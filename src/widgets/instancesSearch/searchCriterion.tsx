@@ -2,6 +2,7 @@ import cx from 'clsx';
 import * as React from 'react';
 
 import { TranslatedText, useTranslation } from '../../coreUtils/i18n';
+import { LookupPattern } from '../../data/dataProvider';
 import { ElementIri, LinkDirection } from '../../data/model';
 import { EntityElement } from '../../editor/dataElements';
 import { useProvidedEntities } from '../../editor/useProvidedEntities';
@@ -19,7 +20,6 @@ import {
     SearchPatternConnectedTo, SearchPatternFromValues, SearchPatternHasProperty,
     SearchPatternHasType,
 } from './searchPattern';
-import { LookupPattern } from '../../workspace';
 
 /**
  * Search criteria option to display and edit the corresponding
@@ -692,10 +692,7 @@ function HasTypeCriterion(
 export const SearchCriterionConnectedTo: SearchCriteriaOption<SearchPatternConnectedTo> = {
     type: SearchPatternConnectedTo,
     label: TranslatedText.text('search_criteria.connected.label'),
-    createPattern: () => new SearchPatternConnectedTo({
-        mode: 'allow',
-        linkTypes: [],
-    }),
+    createPattern: () => new SearchPatternConnectedTo({}),
     renderCriterion: props => <ConnectedToCriterion {...props} />,
 };
 

@@ -1,13 +1,16 @@
 import cx from 'clsx';
 import * as React from 'react';
 
-import { ElementModel } from '../../data/model';
+import { ElementIri, ElementModel } from '../../data/model';
 import { DataProvider } from '../../data/dataProvider';
 
 import { Autocomplete } from '../utility/autocomplete';
 import { useFocusGroupItem } from '../utility/focusGroup';
 import { InlineEntity } from '../utility/inlineEntity';
 import { ListElementView } from '../utility/listElementView';
+
+import { iterateEntitiesOf } from '../../editor/dataElements';
+import { useWorkspace } from '../../workspace/workspaceContext';
 
 const CLASS_NAME = 'reactodia-entity-select';
 
@@ -28,11 +31,30 @@ export function EntitySelect(props: {
         dataProvider, selectedStatus, selected, setSelected, placeholder, sizeVariant,
     } = props;
 
+    const {model} = useWorkspace();
+
     const suggest = React.useCallback(async (text: string, options: { signal: AbortSignal }) => {
         const {signal} = options;
         const items = await dataProvider.lookup({text, signal});
         return items.map(item => item.element);
     }, [dataProvider]);
+
+    const suggestDefault = React.useCallback(async (options: { signal: AbortSignal }) => {
+        const entities = new Map<ElementIri, ElementModel>();
+        for (const element of model.elements) {
+            for (const entity of iterateEntitiesOf(element)) {
+                entities.set(entity.id, entity);
+            }
+        }
+        const entityList = Array.from(entities.values());
+        const language = model.language;
+        entityList.sort((a, b) => {
+            const aLabel = model.locale.formatEntityLabel(a, language);
+            const bLabel = model.locale.formatEntityLabel(b, language);
+            return aLabel.localeCompare(bLabel);
+        });
+        return entityList;
+    }, [model]);
 
     const selectedSet = React.useMemo(() => new Set(selected.map(v => v.id)), [selected]);
     return (
@@ -60,6 +82,7 @@ export function EntitySelect(props: {
             }
             inlineStatus={selectedStatus}
             suggest={suggest}
+            suggestDefault={suggestDefault}
             placeholder={placeholder}
             sizeVariant={sizeVariant}>
             {({items: suggestions, highlightText}) => (

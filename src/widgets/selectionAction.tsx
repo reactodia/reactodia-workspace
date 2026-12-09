@@ -8,7 +8,7 @@ import {
 import type { HotkeyString } from '../coreUtils/hotkey';
 import { TranslatedText, useTranslation } from '../coreUtils/i18n';
 
-import { LinkTypeIri } from '../data/model';
+import { ElementIri, LinkTypeIri } from '../data/model';
 import { AnnotationContent, TemplateProperties } from '../data/schema';
 
 import { useCanvas } from '../diagram/canvasApi';
@@ -37,6 +37,9 @@ import type { DockDirection } from './utility/viewportDock';
 import type { AnnotationCommands } from './annotation';
 import type { ConnectionsMenuCommands } from './connectionsMenu';
 import type { InstancesSearchCommands } from './instancesSearch';
+import {
+    SearchPatternConnectedTo, SearchPatternFromValues,
+} from './instancesSearch/searchPattern';
 
 /**
  * Base props for selection action components.
@@ -518,18 +521,11 @@ export function SelectionActionConnections(props: SelectionActionConnectionsProp
     const selection = useObservedProperty(model.events, 'changeSelection', () => model.selection);
     const elements = selection.filter(item => item instanceof Element);
 
-    let entityCount = 0;
-    for (const element of elements) {
-        for (const _entity of iterateEntitiesOf(element)) {
-            entityCount++;
-        }
-    }
-
     const commands = getCommandBus(ConnectionsMenuTopic);
     const event: ConnectionsMenuCommands['findCapabilities'] = {capabilities: []};
     commands.trigger('findCapabilities', event);
 
-    if (!(event.capabilities.length > 0 && entityCount > 0)) {
+    if (!(event.capabilities.length > 0 && getEntityCount(elements) > 0)) {
         return null;
     }
 
@@ -561,9 +557,10 @@ export function SelectionActionConnections(props: SelectionActionConnectionsProp
 export interface SelectionActionAddToFilterProps extends SelectionActionStyleProps {}
 
 /**
- * Selection action component to add the selected entity to the {@link InstancesSearch} filter.
+ * Selection action component to add the selected entities to the {@link InstancesSearch}filter.
  *
- * This action is visible only if the selected element is an {@link EntityElement}.
+ * This action is visible if at least one {@link EntityElement} or {@link EntityGroup}
+ * is selected.
  *
  * @category Components
  */
@@ -572,12 +569,14 @@ export function SelectionActionAddToFilter(props: SelectionActionAddToFilterProp
     const {model, getCommandBus} = useWorkspace();
     const t = useTranslation();
 
-    const target = useSingleSelectedElement(model);
+    const selection = useObservedProperty(model.events, 'changeSelection', () => model.selection);
+    const elements = selection.filter(item => item instanceof Element);
+
     const commands = getCommandBus(InstancesSearchTopic);
     const event: InstancesSearchCommands['findCapabilities'] = {capabilities: []};
     commands.trigger('findCapabilities', event);
 
-    if (!(target instanceof EntityElement && event.capabilities.length > 0)) {
+    if (!(event.capabilities.length > 0 && getEntityCount(elements) > 0)) {
         return null;
     }
     return (
@@ -585,12 +584,34 @@ export function SelectionActionAddToFilter(props: SelectionActionAddToFilterProp
             className={cx(className, `${CLASS_NAME}__add-to-filter`)}
             title={title ?? t.text('selection_action.add_to_filter.title')}
             onSelect={() => {
+                const entityIris = new Set<ElementIri>();
+                for (const element of elements) {
+                    for (const entity of iterateEntitiesOf(element)) {
+                        entityIris.add(entity.id);
+                    }
+                }
                 commands.trigger('setCriteria', {
-                    criteria: {refElement: target.iri},
+                    criteria: {
+                        pattern: new SearchPatternConnectedTo({
+                            other: new SearchPatternFromValues({
+                                values: Array.from(entityIris),
+                            }),
+                        }),
+                    },
                 });
             }}
         />
     );
+}
+
+function getEntityCount(elements: readonly Element[]): number {
+    let entityCount = 0;
+    for (const element of elements) {
+        for (const _entity of iterateEntitiesOf(element)) {
+            entityCount++;
+        }
+    }
+    return entityCount;
 }
 
 /**
