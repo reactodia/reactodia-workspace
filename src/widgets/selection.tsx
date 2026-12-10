@@ -21,7 +21,7 @@ import { useLayerDebouncedStore } from '../diagram/renderingState';
 import {
     SelectionActionRemove, SelectionActionZoomToFit, SelectionActionLayout,
     SelectionActionExpand, SelectionActionConnections, SelectionActionGroup,
-    SelectionActionAnnotate,
+    SelectionActionAddToFilter, SelectionActionAnnotate,
 } from './selectionAction';
 
 /**
@@ -62,6 +62,7 @@ export interface SelectionProps {
      *   <SelectionActionRemove dock='ne' />
      *   <SelectionActionConnections dock='e' />
      *   <SelectionActionExpand dock='s' />
+     *   <SelectionActionAddToFilter dock='se' />
      *   <SelectionActionAnnotate dock='se' dockColumn={1} />
      * </>
      * ```
@@ -287,6 +288,7 @@ function SelectionBox(props: SelectionBoxProps) {
                         <SelectionActionRemove dock='ne' />
                         <SelectionActionConnections dock='e' />
                         <SelectionActionExpand dock='s' />
+                        <SelectionActionAddToFilter dock='se' />
                         <SelectionActionAnnotate dock='se' dockColumn={1} />
                     </>}
                 </div>

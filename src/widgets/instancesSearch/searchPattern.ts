@@ -438,6 +438,14 @@ export class SearchPatternConnectedTo extends SearchPattern<{
     readonly direction?: 'in' | 'out';
     readonly other?: SearchPattern;
 }> {
+    constructor(state: Partial<SearchPatternConnectedTo['state']>) {
+        super({
+            ...state,
+            mode: state.mode ?? 'allow',
+            linkTypes: state.linkTypes ?? [],
+        });
+    }
+
     generate(
         context: SearchPatternGenerateContext
     ): LookupPattern | SearchPatternError {
