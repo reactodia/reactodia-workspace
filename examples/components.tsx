@@ -8,7 +8,7 @@ import {
 } from '../src/widgets/utility/searchInput';
 import { EntitySelect } from '../src/widgets/instancesSearch/entitySelect';
 import {
-    SchemaTypeSelect, useProvidedSchemaTypes,
+    ElementTypeSelect, useProvidedElementTypes,
 } from '../src/widgets/instancesSearch/schemaTypeSelect';
 
 import { mountOnLoad } from './resources/common';
@@ -117,7 +117,7 @@ function InputSizing() {
         React.useState<readonly Reactodia.ElementTypeIri[]>(
             ['http://www.w3.org/ns/org#ChangeEvent']
         );
-    const elementTypes = useProvidedSchemaTypes('elementType', elementTypeIris);
+    const elementTypes = useProvidedElementTypes(elementTypeIris);
 
     return (
         <div className={styles.list}>
@@ -133,13 +133,11 @@ function InputSizing() {
                 setSelected={update => setEntityIris(update(entities).map(m => m.id))}
                 sizeVariant='s'
             />
-            <SchemaTypeSelect typeKind='elementType'
-                selected={elementTypes}
+            <ElementTypeSelect selected={elementTypes}
                 setSelected={next => setElementTypeIris(next.map(item => item.id))}
                 sizeVariant='m'
             />
-            <SchemaTypeSelect typeKind='elementType'
-                selected={elementTypes}
+            <ElementTypeSelect selected={elementTypes}
                 setSelected={next => setElementTypeIris(next.map(item => item.id))}
                 sizeVariant='s'
             />
