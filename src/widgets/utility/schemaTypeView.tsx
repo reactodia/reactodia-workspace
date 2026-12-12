@@ -6,21 +6,15 @@ import { useTranslation } from '../../coreUtils/i18n';
 import {
     ElementTypeIri, ElementTypeModel, PropertyTypeModel, LinkTypeModel,
 } from '../../data/model';
+import * as Rdf from '../../data/rdf/rdfModel';
 import { useWorkspace } from '../../workspace/workspaceContext';
 
 import { highlightSubstring } from './listElementView';
 
-export type SchemaType = {
-    elementType: ElementTypeModel;
-    propertyType: PropertyTypeModel;
-    linkType: LinkTypeModel;
-};
-
-export interface SchemaTypeViewProps<Kind extends keyof SchemaType>
+export interface SchemaTypeViewProps<Data extends SchemaTypeData>
     extends React.HTMLProps<HTMLAnchorElement>
 {
-    typeKind: Kind;
-    typeData: SchemaType[Kind];
+    typeData: Data;
     label?: string;
     highlightText?: string;
     selected?: boolean;
@@ -28,13 +22,32 @@ export interface SchemaTypeViewProps<Kind extends keyof SchemaType>
     inline?: boolean;
 }
 
+export interface SchemaTypeData {
+    readonly id: string;
+    readonly label: readonly Rdf.Literal[];
+}
+
+export function ElementTypeView(props: SchemaTypeViewProps<ElementTypeModel>) {
+    return <SchemaTypeView typeClass={`${CLASS_NAME}--element-type`} {...props} />;
+}
+
+export function PropertyTypeView(props: SchemaTypeViewProps<PropertyTypeModel>) {
+    return <SchemaTypeView typeClass={`${CLASS_NAME}--property-type`} {...props} />;
+}
+
+export function LinkTypeView(props: SchemaTypeViewProps<LinkTypeModel>) {
+    return <SchemaTypeView typeClass={`${CLASS_NAME}--link-type`} {...props} />;
+}
+
+interface SpecificSchemaTypeViewProps extends SchemaTypeViewProps<SchemaTypeData> {
+    typeClass: string;
+}
+
 const CLASS_NAME = 'reactodia-schema-type-view';
 
-export function SchemaTypeView<Kind extends keyof SchemaType>(
-    props: SchemaTypeViewProps<Kind>
-) {
+function SchemaTypeView(props: SpecificSchemaTypeViewProps) {
     const {
-        typeKind, typeData, label, highlightText, selected,
+        typeClass, typeData, label, highlightText, selected,
         sizeVariant = 'm',
         inline = false,
         ...restProps
@@ -56,18 +69,11 @@ export function SchemaTypeView<Kind extends keyof SchemaType>(
         '--reactodia-element-style-color': typeStyle.color,
     } as React.CSSProperties;
 
-    const typeKindClass = (
-        typeKind === 'elementType' ? `${CLASS_NAME}--element-type` :
-        typeKind === 'propertyType' ? `${CLASS_NAME}--property-type` :
-        typeKind === 'linkType' ? `${CLASS_NAME}--link-type` :
-        undefined
-    );
-
     return (
         <a {...restProps}
             className={cx(
                 CLASS_NAME,
-                typeKindClass,
+                typeClass,
                 `${CLASS_NAME}--size-${sizeVariant}`,
                 inline ? `${CLASS_NAME}--inline` : undefined,
                 selected ? `${CLASS_NAME}--selected` : undefined,

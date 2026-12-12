@@ -10,10 +10,13 @@ import { useWorkspace } from '../../workspace/workspaceContext';
 
 import { DropdownMenu, DropdownMenuItem, useDropdownMenu } from '../utility/dropdown';
 import { InlineEntity } from '../utility/inlineEntity';
-import { SchemaTypeView } from '../utility/schemaTypeView';
+import { ElementTypeView, PropertyTypeView, LinkTypeView } from '../utility/schemaTypeView';
 
 import { EntitySelect } from './entitySelect';
-import { SchemaTypeSelect, useProvidedSchemaTypes } from './schemaTypeSelect';
+import {
+    ElementTypeSelect, PropertyTypeSelect, LinkTypeSelect,
+    useProvidedElementTypes, useProvidedPropertyTypes, useProvidedLinkTypes,
+} from './schemaTypeSelect';
 import {
     SearchPattern, SearchPatternType, SearchPatternErrorItem, RawSearchPattern,
     SearchPatternError, SearchPatternAnd, SearchPatternOr, SearchPatternMinus,
@@ -634,8 +637,7 @@ function HasTypeCriterion(
     const {pattern, setPattern, inEditMode, controls} = props;
     const t = useTranslation();
 
-    const [elementType] = useProvidedSchemaTypes(
-        'elementType',
+    const [elementType] = useProvidedElementTypes(
         pattern.state.elementType ? [pattern.state.elementType] : []
     );
 
@@ -643,11 +645,7 @@ function HasTypeCriterion(
     let where: React.ReactNode | null = null;
     if (!inEditMode) {
         const typeView = elementType ? (
-            <SchemaTypeView typeKind='elementType'
-                typeData={elementType}
-                selected
-                inline
-            />
+            <ElementTypeView typeData={elementType} selected inline />
         ) : (
             <div className={`${CLASS_NAME}__any-element-type`}>
                 {t.text('search_criteria.has_type.any_type')}
@@ -664,8 +662,7 @@ function HasTypeCriterion(
     } else {
         header = <div>{t.text('search_criteria.has_type.header')}</div>;
         where = (
-            <SchemaTypeSelect typeKind='elementType'
-                selectSingle
+            <ElementTypeSelect selectSingle
                 selected={elementType ? [elementType] : []}
                 setSelected={([type]) => setPattern(new SearchPatternHasType({
                     ...pattern.state,
@@ -704,7 +701,7 @@ function ConnectedToCriterion(
 
     const {mode, linkTypes, direction, other} = pattern.state;
 
-    const selectedLinks = useProvidedSchemaTypes('linkType', linkTypes);
+    const selectedLinks = useProvidedLinkTypes(linkTypes);
 
     let inlineEntity = false;
     let header: React.ReactNode;
@@ -745,11 +742,7 @@ function ConnectedToCriterion(
                                     {t.text('search_criteria.from_values.joiner')}
                                 </span>
                             )}
-                            <SchemaTypeView typeKind='linkType'
-                                typeData={linkType}
-                                selected
-                                inline
-                            />
+                            <LinkTypeView typeData={linkType} selected inline />
                         </React.Fragment>
                     ))}
                 </>
@@ -803,8 +796,7 @@ function ConnectedToCriterion(
         );
         where = (
             <div className={`${CLASS_NAME}__directed-link-selector`}>
-                <SchemaTypeSelect typeKind='linkType'
-                    selected={selectedLinks}
+                <LinkTypeSelect selected={selectedLinks}
                     setSelected={next => setPattern(new SearchPatternConnectedTo({
                         ...pattern.state,
                         linkTypes: next.map(item => item.id),
@@ -1084,8 +1076,7 @@ function HasPropertyCriterion(
     const {pattern, setPattern, inEditMode, controls} = props;
     const t = useTranslation();
 
-    const [propertyType] = useProvidedSchemaTypes(
-        'propertyType',
+    const [propertyType] = useProvidedPropertyTypes(
         pattern.state.propertyType ? [pattern.state.propertyType] : []
     );
 
@@ -1094,11 +1085,7 @@ function HasPropertyCriterion(
 
     if (!inEditMode) {
         const propertyView = propertyType ? (
-            <SchemaTypeView typeKind='propertyType'
-                typeData={propertyType}
-                selected
-                inline
-            />
+            <PropertyTypeView typeData={propertyType} selected inline />
         ) : (
             <div className={`${CLASS_NAME}__any-property-type`}>
                 {t.text('search_criteria.has_property.any_property')}
@@ -1115,8 +1102,7 @@ function HasPropertyCriterion(
     } else {
         header = <div>{t.text('search_criteria.has_property.header')}</div>;
         where = (
-            <SchemaTypeSelect typeKind='propertyType'
-                selectSingle
+            <PropertyTypeSelect selectSingle
                 selected={propertyType ? [propertyType] : []}
                 setSelected={([next]) => {
                     setPattern(new SearchPatternHasProperty({
