@@ -19,9 +19,9 @@ import { HtmlSpinner } from '../../diagram/spinner';
 import { type DataDiagramModel, getAllPresentEntities } from '../../editor/dataDiagramModel';
 import { subscribeElementTypes } from '../../editor/observedElement';
 
+import { SearchResults } from '../dataGraph/searchResults';
 import { NoSearchResults } from '../utility/noSearchResults';
 import { SearchInput, SearchInputStore, useSearchInputStore } from '../utility/searchInput';
-import { SearchResults } from '../utility/searchResults';
 
 import { type WorkspaceContext, useWorkspace } from '../../workspace/workspaceContext';
 

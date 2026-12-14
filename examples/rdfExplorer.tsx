@@ -20,7 +20,7 @@ function RdfExample() {
 
     const [turtleData, setTurtleData] = React.useState(TURTLE_DATA);
     const {onMount} = Reactodia.useLoadedWorkspace(async ({context, signal}) => {
-        const {model, getCommandBus} = context;
+        const {model, overlay, getCommandBus} = context;
 
         const dataProvider = new Reactodia.RdfDataProvider();
         try {
@@ -38,8 +38,15 @@ function RdfExample() {
         });
 
         if (!diagram) {
-            getCommandBus(Reactodia.UnifiedSearchTopic)
-                .trigger('focus', {sectionKey: 'elementTypes'});
+            showAddEntitiesDialog({
+                overlay,
+                onClose: () => {
+                    if (model.elements.length === 0) {
+                        getCommandBus(Reactodia.UnifiedSearchTopic)
+                            .trigger('focus', {sectionKey: 'elementTypes'});
+                    }
+                },
+            });
         }
     }, [turtleData]);
 
@@ -50,6 +57,7 @@ function RdfExample() {
                 menu={
                     <>
                         <ToolbarActionOpenTurtleGraph onOpen={setTurtleData} />
+                        <ToolbarActionAddEntities />
                         <ExampleToolbarMenu />
                     </>
                 }
@@ -83,6 +91,121 @@ function ToolbarActionOpenTurtleGraph(props: {
             }}>
             Load RDF (Turtle) data
         </Reactodia.ToolbarActionOpen>
+    );
+}
+
+function ToolbarActionAddEntities() {
+    const {overlay} = Reactodia.useWorkspace();
+    return (
+        <Reactodia.ToolbarAction
+            onSelect={() => showAddEntitiesDialog({overlay})}>
+            Add entities to the canvas
+        </Reactodia.ToolbarAction>
+    );
+}
+
+function showAddEntitiesDialog(options: {
+    overlay: Reactodia.OverlayController;
+    onClose?: () => void;
+}) {
+    const {overlay, onClose} = options;
+    overlay.showDialog({
+        style: {
+            caption: 'Add entities to the canvas',
+            defaultSize: {width: 360, height: 400},
+        },
+        content: <AddEntitiesOfTypesDialog />,
+        onClose,
+    });
+}
+
+function AddEntitiesOfTypesDialog() {
+    const {model, overlay, performLayout} = Reactodia.useWorkspace();
+
+    const [elementTypeIris, setElementTypeIris] =
+        React.useState<readonly Reactodia.ElementTypeIri[]>([]);
+    const elementTypes = Reactodia.useProvidedElementTypes(elementTypeIris);
+
+    const [limit, setLimit] = React.useState(1000);
+
+    const placeEntities = async () => {
+        if (elementTypeIris.length > 0) {
+            const task = overlay.startTask({title: 'Searching for entities...'});
+            let items: Reactodia.DataProviderLookupItem[] | undefined;
+            try {
+                const pattern: Reactodia.LookupPattern = {
+                    type: 'or',
+                    patterns: elementTypes.map((type): Reactodia.LookupPattern => ({
+                        type: 'hasType',
+                        elementType: type.id,
+                    })),
+                };
+                items = await model.dataProvider.lookup({
+                    pattern,
+                    limit: limit === 0 ? null : limit,
+                });
+            } catch (err) {
+                task.setError(err);
+            } finally {
+                task.end();
+            }
+
+            if (items && items.length > 0) {
+                const task = overlay.startTask({title: 'Loading entity data...'});
+                const elements = new Set<Reactodia.Element>();
+                try {
+                    for (const {element} of items) {
+                        elements.add(model.createElement(element.id));
+                    }
+                    await model.requestData();
+                } catch (err) {
+                    task.setError(err);
+                } finally {
+                    task.end();
+                }
+
+                await performLayout({animate: false, selectedElements: elements});
+            }
+        }
+    };
+
+    return (
+        <div className='reactodia-form'>
+            <div className='reactodia-form__body reactodia-scrollable'>
+                <div className='reactodia-form__control-row'>
+                    <p>Select types of entities to place on the canvas:</p>
+                    <Reactodia.ElementTypeSelect selected={elementTypes}
+                        setSelected={next => setElementTypeIris(next.map(item => item.id))}
+                        inputProps={{autoFocus: true}}
+                    />
+                </div>
+                <div className='reactodia-form__control-row'>
+                    <label htmlFor='limit'>Limit</label>
+                    <input id='limit'
+                        type='number'
+                        className='reactodia-form-control'
+                        placeholder='Maximum entity count to place'
+                        value={limit}
+                        onChange={e => {
+                            const nextLimit = Number(e.currentTarget.value);
+                            if (Number.isFinite(nextLimit) && nextLimit >= 0) {
+                                setLimit(nextLimit);
+                            }
+                        }}
+                    />
+                </div>
+            </div>
+            <div className='reactodia-form__controls'>
+                <button className='reactodia-btn reactodia-btn-primary'
+                    type='button'
+                    onClick={async () => {
+                        overlay.hideDialog();
+                        await placeEntities();
+                    }}>
+                    {elementTypes.length > 0 ? 'Place entities' : 'Start with empty canvas'}
+                </button>
+            </div>
+        </div>
     );
 }
 

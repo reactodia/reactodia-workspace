@@ -7,8 +7,8 @@ import type { LinkTypeModel } from '../../data/model';
 import { generate128BitID, makeCaseInsensitiveFilter } from '../../data/utils';
 import { WithFetchStatus } from '../../editor/withFetchStatus';
 
+import { highlightSubstring } from '../dataGraph/listElementView';
 import { FocusGroup, useFocusGroupItem } from '../utility/focusGroup';
-import { highlightSubstring } from '../utility/listElementView';
 
 import { useWorkspace } from '../../workspace/workspaceContext';
 

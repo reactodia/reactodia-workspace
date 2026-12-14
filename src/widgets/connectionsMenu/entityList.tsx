@@ -8,7 +8,7 @@ import type { ElementIri, ElementModel } from '../../data/model';
 import { makeCaseInsensitiveFilter } from '../../data/utils';
 import { getAllPresentEntities } from '../../editor/dataDiagramModel';
 
-import { SearchResults } from '../utility/searchResults';
+import { SearchResults } from '../dataGraph/searchResults';
 
 import { useWorkspace } from '../../workspace/workspaceContext';
 
