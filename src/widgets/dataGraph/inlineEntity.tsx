@@ -7,7 +7,7 @@ import { ElementModel } from '../../data/model';
 
 import { useWorkspace } from '../../workspace/workspaceContext';
 
-import { formatEntityTitle } from '../utility/listElementView';
+import { formatEntityTitle } from './listElementView';
 
 const CLASS_NAME = 'reactodia-inline-entity';
 

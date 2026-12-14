@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   * Add built-in search criteria options: `SearchCriterionAnd`, `SearchCriterionOr`, `SearchCriterionMinus`, `SearchCriterionHasType`, `SearchCriterionConnectedTo`, `SearchCriterionFromValues`, `SearchCriterionHasProperty`;
   * Add utility "building blocks" for custom search criteria: `SearchCriterion`, `SearchCriterionBlock`.
   * Allow to search for connected entities to multiple selected elements from `SelectionActionAddToFilter` and `ConnectionsMenu` components.
+- Export auto-complete inputs for entities (`EntitySelect`) and element/property/link types (`ElementTypeSelect`/`PropertyTypeSelect`/`LinkTypeSelect`) with corresponding hooks to load item data: `useProvidedElementTypes()`/`useProvidedPropertyTypes()`/`useProvidedLinkTypes()`.
 
 #### 🐛 Fixed
 - Fix `SparqlDataProvider.connectedLinkStats()` error on a response with unbound counts (treat a missing count as 0).

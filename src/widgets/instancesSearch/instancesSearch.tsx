@@ -20,11 +20,11 @@ import { EntityElement, EntityGroup } from '../../editor/dataElements';
 import { WorkspaceContext, WorkspaceEventKey, useWorkspace } from '../../workspace/workspaceContext';
 import { InstancesSearchTopic } from '../../workspace/commandBusTopic';
 
+import { SearchResults } from '../dataGraph/searchResults';
 import { ErrorMessage } from '../utility/errorMessage';
 import { NoSearchResults } from '../utility/noSearchResults';
 import { ProgressBar, ProgressState } from '../utility/progressBar';
 import { SearchInputStore, useSearchInputStore } from '../utility/searchInput';
-import { SearchResults } from '../utility/searchResults';
 
 import { SearchCriteria, InstanceCriteria } from './instanceCriteria';
 import {

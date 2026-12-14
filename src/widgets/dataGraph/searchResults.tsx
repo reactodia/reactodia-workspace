@@ -8,7 +8,8 @@ import { ElementModel, ElementIri } from '../../data/model';
 import { getAllPresentEntities } from '../../editor/dataDiagramModel';
 import { useWorkspace } from '../../workspace/workspaceContext';
 
-import { FocusGroup, useFocusGroupItem } from './focusGroup';
+import { FocusGroup, useFocusGroupItem } from '../utility/focusGroup';
+
 import { ListElementView, startDragElements } from './listElementView';
 
 const CLASS_NAME = 'reactodia-search-results';
