@@ -18,23 +18,45 @@ import {
 import { WithFetchStatus } from '../../editor/withFetchStatus';
 import { useWorkspace } from '../../workspace/workspaceContext';
 
-import { Autocomplete } from '../utility/autocomplete';
-import { useFocusGroupItem } from '../utility/focusGroup';
 import {
     ElementTypeView, PropertyTypeView, LinkTypeView, SchemaTypeViewProps, SchemaTypeData,
-} from '../utility/schemaTypeView';
+} from '../dataGraph/schemaTypeView';
+import { Autocomplete, AutocomplteBaseProps } from '../utility/autocomplete';
+import { useFocusGroupItem } from '../utility/focusGroup';
 
-export interface SchemaTypeSelectProps<Data> {
-    selectSingle?: boolean;
-    selected: readonly Data[];
-    setSelected: (item: readonly Data[]) => void;
-    placeholder?: string;
+/**
+ * Props for {@link ElementTypeSelect}, {@link PropertyTypeSelect}
+ * and {@link LinkTypeSelect} components.
+ *
+ * @see {@link ElementTypeSelect}
+ * @see {@link PropertyTypeSelect}
+ * @see {@link LinkTypeSelect}
+ */
+export interface SchemaTypeSelectProps<Data> extends AutocomplteBaseProps {
     /**
-     * @default "m"
+     * Currently selected items.
      */
-    sizeVariant?: 'm' | 's';
+    selected: readonly Data[];
+    /**
+     * Handler to change currently selected items.
+     *
+     * When {@link selectSingle} is set, only a single items or none
+     * are passed to the callback.
+     */
+    setSelected: (item: readonly Data[]) => void;
+    /**
+     * Whether to allow to select only a single item.
+     *
+     * @default false
+     */
+    selectSingle?: boolean;
 }
 
+/**
+ * Utility component to select an element type with an autocomplte input.
+ *
+ * @category Components
+ */
 export function ElementTypeSelect(props: SchemaTypeSelectProps<ElementTypeModel>) {
     const {model} = useWorkspace();
     const dataProvider = model.dataProvider;
@@ -71,6 +93,11 @@ export function ElementTypeSelect(props: SchemaTypeSelectProps<ElementTypeModel>
     );
 }
 
+/**
+ * Utility component to select an property type with an autocomplte input.
+ *
+ * @category Components
+ */
 export function PropertyTypeSelect(props: SchemaTypeSelectProps<PropertyTypeModel>) {
     const {model} = useWorkspace();
     const dataProvider = model.dataProvider;
@@ -103,6 +130,11 @@ export function PropertyTypeSelect(props: SchemaTypeSelectProps<PropertyTypeMode
     );
 }
 
+/**
+ * Utility component to select an link type with an autocomplte input.
+ *
+ * @category Components
+ */
 export function LinkTypeSelect(props: SchemaTypeSelectProps<LinkTypeModel>) {
     const {model} = useWorkspace();
     const dataProvider = model.dataProvider;
@@ -154,8 +186,8 @@ function SchemaTypeSelect<Data extends SchemaTypeData>(
     props: SpecificSchemaTypeSelectProps<Data>
 ) {
     const {
-        TypeView, typeKind, suggest, suggestDefault,
-        selectSingle, selected, setSelected, placeholder, sizeVariant,
+        TypeView, typeKind, suggest, suggestDefault, selectSingle, selected, setSelected,
+        className, direction, searchTimeout, minSearchTermLength, inputProps, sizeVariant,
     } = props;
     const t = useTranslation();
     const {model} = useWorkspace();
@@ -172,7 +204,7 @@ function SchemaTypeSelect<Data extends SchemaTypeData>(
     );
 
     return (
-        <Autocomplete className={CLASS_NAME}
+        <Autocomplete className={cx(CLASS_NAME, className)}
             inlineContent={
                 selected.map(typeData => (
                     <WithFetchStatus key={typeData.id}
@@ -197,7 +229,10 @@ function SchemaTypeSelect<Data extends SchemaTypeData>(
             suggest={suggest}
             suggestDefault={suggestDefault}
             suggestDefaultComparator={comparator}
-            placeholder={placeholder}
+            direction={direction}
+            searchTimeout={searchTimeout}
+            minSearchTermLength={minSearchTermLength}
+            inputProps={inputProps}
             sizeVariant={sizeVariant}>
             {({items: suggestions, highlightText}) => (
                 <ul className={`${CLASS_NAME}__items`}>

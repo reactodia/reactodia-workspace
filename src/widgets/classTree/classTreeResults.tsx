@@ -5,11 +5,11 @@ import { useTranslation } from '../../coreUtils/i18n';
 
 import { ElementTypeIri, ElementTypeModel } from '../../data/model';
 
+import { ElementTypeView } from '../dataGraph/schemaTypeView';
 import {
     AccessibleTree, type TreeModel, type TreeRenderItem, TreeState, type TreeUpPath,
     TreeFocusableProps, treePathToDown,
 } from '../utility/accessibleTree';
-import { ElementTypeView } from '../utility/schemaTypeView';
 
 export interface ClassTreeResultsProps extends ClassTreeProvidedContext {
     nodes: ReadonlyArray<TreeNode>;

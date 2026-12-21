@@ -6,6 +6,7 @@ import { useTranslation, type Translation, TranslatedText } from '../coreUtils/i
 import { Debouncer } from '../coreUtils/scheduler';
 
 import type { ElementIri, ElementModel, LinkTypeIri } from '../data/model';
+import { makeCaseInsensitiveFilter } from '../data/utils';
 import { changeLinkTypeVisibility } from '../diagram/commands';
 import { Element, LinkTypeVisibility } from '../diagram/elements';
 
@@ -15,12 +16,11 @@ import { WithFetchStatus } from '../editor/withFetchStatus';
 import { InstancesSearchTopic } from '../workspace/commandBusTopic';
 import { WorkspaceContext, useWorkspace } from '../workspace/workspaceContext';
 
-import { InlineEntity } from './utility/inlineEntity';
-import { highlightSubstring } from './utility/listElementView';
+import { InlineEntity } from './dataGraph/inlineEntity';
+import { highlightSubstring } from './dataGraph/listElementView';
 import { NoSearchResults } from './utility/noSearchResults';
 import { SearchInput, SearchInputStore, useSearchInputStore } from './utility/searchInput';
 import type { InstancesSearchCommands } from './instancesSearch';
-import { makeCaseInsensitiveFilter } from '../data/utils';
 
 /**
  * Props for {@link LinkTypesToolbox} component.

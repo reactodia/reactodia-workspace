@@ -8,15 +8,15 @@ import { EntityElement } from '../../editor/dataElements';
 import { useProvidedEntities } from '../../editor/useProvidedEntities';
 import { useWorkspace } from '../../workspace/workspaceContext';
 
-import { DropdownMenu, DropdownMenuItem, useDropdownMenu } from '../utility/dropdown';
-import { InlineEntity } from '../utility/inlineEntity';
-import { ElementTypeView, PropertyTypeView, LinkTypeView } from '../utility/schemaTypeView';
-
-import { EntitySelect } from './entitySelect';
+import { EntitySelect } from '../dataGraph/entitySelect';
+import { InlineEntity } from '../dataGraph/inlineEntity';
 import {
     ElementTypeSelect, PropertyTypeSelect, LinkTypeSelect,
     useProvidedElementTypes, useProvidedPropertyTypes, useProvidedLinkTypes,
-} from './schemaTypeSelect';
+} from '../dataGraph/schemaTypeSelect';
+import { ElementTypeView, PropertyTypeView, LinkTypeView } from '../dataGraph/schemaTypeView';
+import { DropdownMenu, DropdownMenuItem, useDropdownMenu } from '../utility/dropdown';
+
 import {
     SearchPattern, SearchPatternType, SearchPatternErrorItem, RawSearchPattern,
     SearchPatternError, SearchPatternAnd, SearchPatternOr, SearchPatternMinus,
@@ -668,7 +668,9 @@ function HasTypeCriterion(
                     ...pattern.state,
                     elementType: type ? type.id : undefined,
                 }))}
-                placeholder={t.text('search_criteria.has_type.input.placeholder')}
+                inputProps={{
+                    placeholder: t.text('search_criteria.has_type.input.placeholder'),
+                }}
                 sizeVariant='s'
             />
         );
@@ -801,7 +803,9 @@ function ConnectedToCriterion(
                         ...pattern.state,
                         linkTypes: next.map(item => item.id),
                     }))}
-                    placeholder={t.text('search_criteria.connected.input.placeholder')}
+                    inputProps={{
+                        placeholder: t.text('search_criteria.connected.input.placeholder'),
+                    }}
                     sizeVariant='s'
                 />
                 <LinkDirectionSelect selected={direction}
@@ -1041,7 +1045,6 @@ function FromValuesSelector(props: Pick<
     const selected = Array.from(providedEntities.data.values());
     return (
         <EntitySelect
-            dataProvider={model.dataProvider}
             selectedStatus={
                 providedEntities.status === 'completed'
                     ? undefined : providedEntities.status
@@ -1054,7 +1057,9 @@ function FromValuesSelector(props: Pick<
                     values: nextValues.map(v => v.id),
                 }));
             }}
-            placeholder={t.text('search_criteria.from_values.input.placeholder')}
+            inputProps={{
+                placeholder: t.text('search_criteria.from_values.input.placeholder'),
+            }}
             sizeVariant='s'
         />
     );
@@ -1110,7 +1115,9 @@ function HasPropertyCriterion(
                         propertyType: next?.id ?? '',
                     }));
                 }}
-                placeholder={t.text('search_criteria.has_property.input.placeholder')}
+                inputProps={{
+                    placeholder: t.text('search_criteria.has_property.input.placeholder'),
+                }}
                 sizeVariant='s'
             />
         );

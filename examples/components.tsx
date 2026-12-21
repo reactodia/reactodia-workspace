@@ -6,10 +6,6 @@ import * as Reactodia from '../src/workspace';
 import {
     SearchInput, useSearchInputStore,
 } from '../src/widgets/utility/searchInput';
-import { EntitySelect } from '../src/widgets/instancesSearch/entitySelect';
-import {
-    ElementTypeSelect, useProvidedElementTypes,
-} from '../src/widgets/instancesSearch/schemaTypeSelect';
 
 import { mountOnLoad } from './resources/common';
 
@@ -117,30 +113,72 @@ function InputSizing() {
         React.useState<readonly Reactodia.ElementTypeIri[]>(
             ['http://www.w3.org/ns/org#ChangeEvent']
         );
-    const elementTypes = useProvidedElementTypes(elementTypeIris);
+    const elementTypes = Reactodia.useProvidedElementTypes(elementTypeIris);
+
+    const [propertyTypeIris, setPropertyTypeIris] =
+        React.useState<readonly Reactodia.PropertyTypeIri[]>(
+            ['http://www.w3.org/ns/org#location']
+        );
+    const propertyTypes = Reactodia.useProvidedPropertyTypes(propertyTypeIris);
+
+    const [linkTypeIris, setLinkTypeIris] =
+        React.useState<readonly Reactodia.LinkTypeIri[]>(
+            ['http://www.w3.org/ns/org#location']
+        );
+    const linkTypes = Reactodia.useProvidedLinkTypes(linkTypeIris);
 
     return (
         <div className={styles.list}>
             <SearchInput store={store} sizeVariant='m' />
             <SearchInput store={store} sizeVariant='s' />
-            <EntitySelect dataProvider={dataProvider}
-                selected={entities}
+            <Reactodia.EntitySelect selected={entities}
                 setSelected={update => setEntityIris(update(entities).map(m => m.id))}
                 sizeVariant='m'
             />
-            <EntitySelect dataProvider={dataProvider}
-                selected={entities}
+            <div className={styles.rowEqual}>
+                <Reactodia.EntitySelect selected={entities}
+                    selectedStatus='loading'
+                    setSelected={update => setEntityIris(update(entities).map(m => m.id))}
+                    sizeVariant='m'
+                />
+                <Reactodia.EntitySelect selected={entities}
+                    selectedStatus='error'
+                    setSelected={update => setEntityIris(update(entities).map(m => m.id))}
+                    sizeVariant='m'
+                />
+            </div>
+            <Reactodia.EntitySelect selected={entities}
                 setSelected={update => setEntityIris(update(entities).map(m => m.id))}
                 sizeVariant='s'
             />
-            <ElementTypeSelect selected={elementTypes}
-                setSelected={next => setElementTypeIris(next.map(item => item.id))}
-                sizeVariant='m'
-            />
-            <ElementTypeSelect selected={elementTypes}
-                setSelected={next => setElementTypeIris(next.map(item => item.id))}
-                sizeVariant='s'
-            />
+            <div className={styles.rowEqual}>
+                <Reactodia.ElementTypeSelect selected={elementTypes}
+                    setSelected={next => setElementTypeIris(next.map(item => item.id))}
+                    sizeVariant='m'
+                />
+                <Reactodia.PropertyTypeSelect selected={propertyTypes}
+                    setSelected={next => setPropertyTypeIris(next.map(item => item.id))}
+                    sizeVariant='m'
+                />
+                <Reactodia.LinkTypeSelect selected={linkTypes}
+                    setSelected={next => setLinkTypeIris(next.map(item => item.id))}
+                    sizeVariant='m'
+                />
+            </div>
+            <div className={styles.rowEqual}>
+                <Reactodia.ElementTypeSelect selected={elementTypes}
+                    setSelected={next => setElementTypeIris(next.map(item => item.id))}
+                    sizeVariant='s'
+                />
+                <Reactodia.PropertyTypeSelect selected={propertyTypes}
+                    setSelected={next => setPropertyTypeIris(next.map(item => item.id))}
+                    sizeVariant='s'
+                />
+                <Reactodia.LinkTypeSelect selected={linkTypes}
+                    setSelected={next => setLinkTypeIris(next.map(item => item.id))}
+                    sizeVariant='s'
+                />
+            </div>
         </div>
     );
 }

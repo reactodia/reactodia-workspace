@@ -2,7 +2,9 @@ import cx from 'clsx';
 import * as React from 'react';
 
 import { EventObserver } from '../../coreUtils/events';
-import { useAsync, UseAsyncResult, useObservedProperty } from '../../coreUtils/hooks';
+import {
+    useAsync, UseAsyncResult, useObservedProperty, useCombinedRef,
+} from '../../coreUtils/hooks';
 import { useTranslation } from '../../coreUtils/i18n';
 import { HtmlSpinner } from '../../diagram/spinner';
 
@@ -13,20 +15,29 @@ import {
 } from './focusGroup';
 import { NoSearchResults } from './noSearchResults';
 import { ProgressBar } from './progressBar';
-import { SearchInput, SearchInputStore, useSearchInputStore } from './searchInput';
+import {
+    SearchInput, SearchInputStore, DataAttributes, useSearchInputStore,
+} from './searchInput';
 
 const CLASS_NAME = 'reactodia-autocomplete';
 
-export function Autocomplete<T>(props: {
-    /**
-     * Additional CSS class for the component.
-     */
-    className?: string;
+export interface AutocompleteProps<T> extends AutocomplteBaseProps {
     inlineContent: React.ReactNode | undefined;
     inlineStatus?: 'loading' | 'error';
     suggest: (text: string, options: { signal: AbortSignal }) => Promise<readonly T[]>;
     suggestDefault?: (options: { signal: AbortSignal }) => Promise<readonly T[]>;
     suggestDefaultComparator?: (a: T, b: T) => number;
+    children: (params: {
+        items: readonly T[];
+        highlightText: string;
+    }) => React.ReactNode;
+}
+
+export interface AutocomplteBaseProps {
+    /**
+     * Additional CSS class for the component.
+     */
+    className?: string;
     /**
      * Input dropdown expand direction.
      *
@@ -46,20 +57,25 @@ export function Autocomplete<T>(props: {
      */
     minSearchTermLength?: number;
     /**
-     * Placeholder text for the input.
+     * Props for the underlying `<input>` element.
      *
-     * @default "Search for..."
+     * @default
+     * {
+     *     "role": "searchbox", 
+     *     "type": "text",
+     *     "placeholder": "Search for..."
+     * }
      */
-    placeholder?: string;
+    inputProps?: React.HTMLProps<HTMLInputElement> & DataAttributes;
     /**
+     * Input field size variant.
+     *
      * @default "m"
      */
     sizeVariant?: 'm' | 's';
-    children: (params: {
-        items: readonly T[];
-        highlightText: string;
-    }) => React.ReactNode;
-}) {
+}
+
+export function Autocomplete<T>(props: AutocompleteProps<T>) {
     const {
         className,
         inlineContent,
@@ -70,7 +86,7 @@ export function Autocomplete<T>(props: {
         direction,
         searchTimeout = 200,
         minSearchTermLength = 2,
-        placeholder,
+        inputProps,
         sizeVariant = 'm',
         children,
     } = props;
@@ -154,12 +170,14 @@ export function Autocomplete<T>(props: {
 
     const displayedResult = React.useMemo(() => {
         if (showDefaultSuggestions) {
-            return {
-                ...defaultSuggestions,
-                data: defaultSuggestions.data
-                    ? [...defaultSuggestions.data].sort(suggestDefaultComparator)
-                    : undefined,
-            };
+            const data = defaultSuggestions.data;
+            if (data && suggestDefaultComparator) {
+                return {
+                    ...defaultSuggestions,
+                    data: [...data].sort(suggestDefaultComparator),
+                };
+            }
+            return defaultSuggestions;
         } else {
             return suggestions;
         }
@@ -198,7 +216,7 @@ export function Autocomplete<T>(props: {
                             inlineStatus={inlineStatus}
                             expanded={expanded}
                             setExpanded={setExpanded}
-                            placeholder={placeholder}
+                            inputProps={inputProps}
                             sizeVariant={sizeVariant}
                         />
                     }
@@ -224,26 +242,35 @@ function AutocompleteToggle(props: {
     inlineStatus: 'loading' | 'error' | undefined;
     expanded: boolean;
     setExpanded: (expanded: boolean) => void;
-    placeholder?: string;
+    inputProps?: AutocomplteBaseProps['inputProps'];
     sizeVariant: 'm' | 's';
 }) {
     const {
         inputRef, searchStore, hasSearchText, inlineContent, inlineStatus,
-        placeholder, sizeVariant, expanded, setExpanded,
+        inputProps, sizeVariant, expanded, setExpanded,
     } = props;
     const t = useTranslation();
+    const passedRef = useCombinedRef(
+        inputRef,
+        inputProps?.ref as React.Ref<HTMLInputElement> | undefined
+    );
 
     return (
         <SearchInput className={`${CLASS_NAME}__toggle`}
             store={searchStore}
             sizeVariant={sizeVariant}
             inputProps={{
-                /* For compatibility with React 19 typings */
-                ref: inputRef as React.RefObject<HTMLInputElement>,
-                className: `${CLASS_NAME}__toggle-input`,
-                placeholder,
-                onClick: () => setExpanded(true),
-                onFocus: () => setExpanded(true),
+                ...inputProps,
+                ref: passedRef,
+                className: cx(`${CLASS_NAME}__toggle-input`, inputProps?.className),
+                onClick: e => {
+                    setExpanded(true);
+                    inputProps?.onClick?.(e);
+                },
+                onFocus: e => {
+                    setExpanded(true);
+                    inputProps?.onFocus?.(e);
+                },
                 onKeyUp: e => {
                     switch (e.key) {
                         case 'Enter': {
@@ -261,6 +288,7 @@ function AutocompleteToggle(props: {
                             break;
                         }
                     }
+                    inputProps?.onKeyUp?.(e);
                 }
             }}
             slotInput={

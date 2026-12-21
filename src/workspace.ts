@@ -218,6 +218,15 @@ export {
 export {
     AnnotationSupport, type AnnotationSupportProps, type AnnotationCommands,
 } from './widgets/annotation';
+export { EntitySelect, type EntitySelectProps } from './widgets/dataGraph/entitySelect';
+export {
+    ListElementView, type ListElementViewProps, highlightSubstring, startDragElements,
+} from './widgets/dataGraph/listElementView';
+export {
+    ElementTypeSelect, PropertyTypeSelect, LinkTypeSelect, type SchemaTypeSelectProps,
+    useProvidedElementTypes, useProvidedPropertyTypes, useProvidedLinkTypes,
+} from './widgets/dataGraph/schemaTypeSelect';
+export { SearchResults, type SearchResultsProps } from './widgets/dataGraph/searchResults';
 export { DraggableHandle, type DraggableHandleProps } from './widgets/utility/draggableHandle';
 export {
     DropdownMenu, type DropdownMenuProps, DropdownMenuItem, type DropdownMenuItemProps,
@@ -227,16 +236,12 @@ export {
     useFocusGroupItem, type UseFocusGroupItemResult,
 } from './widgets/utility/focusGroup';
 export {
-    ListElementView, type ListElementViewProps, highlightSubstring, startDragElements,
-} from './widgets/utility/listElementView';
-export {
     ProgressBar, type ProgressBarProps, type ProgressState,
 } from './widgets/utility/progressBar';
 export {
     type SearchInputStore, type SearchInputStoreEvents, type SearchInputStoreChangeValueEvent,
     type UseSearchInputStoreOptions, useSearchInputStore,
 } from './widgets/utility/searchInput';
-export { SearchResults, type SearchResultsProps } from './widgets/utility/searchResults';
 export {
     ViewportDock, type ViewportDockProps, type DockDirection,
 } from './widgets/utility/viewportDock';

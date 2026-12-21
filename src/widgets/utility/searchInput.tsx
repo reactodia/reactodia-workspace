@@ -17,7 +17,7 @@ export interface SearchInputProps {
     children?: React.ReactNode;
 }
 
-type DataAttributes = Record<`data-${string}`, string | number | boolean | undefined | null>;
+export type DataAttributes = Record<`data-${string}`, string | number | boolean | undefined | null>;
 
 const CLASS_NAME = 'reactodia-search-input';
 
@@ -41,12 +41,15 @@ export function SearchInput(props: SearchInputProps) {
             <div className={`${CLASS_NAME}__input-group`}>
                 {slotInput}
                 <input {...inputProps}
-                    role='searchbox'
+                    role={inputProps.role ?? 'searchbox'}
                     type={inputProps.type ?? 'text'}
                     className={cx(`${CLASS_NAME}__input`, inputProps.className)}
                     placeholder={inputProps.placeholder ?? t.text('search_defaults.input.placeholder')}
                     value={term}
-                    onChange={e => store.change({value: e.currentTarget.value, action: 'input'})}
+                    onChange={e => {
+                        store.change({value: e.currentTarget.value, action: 'input'});
+                        inputProps?.onChange?.(e);
+                    }}
                     onKeyUp={e => {
                         if (e.key === 'Enter') {
                             store.change({value: store.value, action: 'submit'});
